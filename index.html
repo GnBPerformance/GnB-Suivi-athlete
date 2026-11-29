@@ -367,6 +367,8 @@ th{color:var(--accent)}
 .prog-ex a{font-size:13px; font-weight:600}
 .prog-bloc{margin-top:12px; border-radius:12px; border-left:5px solid var(--ph-c); background:var(--ph-bg); padding:10px 12px 4px}
 .prog-bloc:first-child{margin-top:10px}
+.fin-prog{padding:12px 0 4px}
+.prog-lien{border:1px solid var(--accent); border-radius:12px; padding:12px 14px}
 .prog-bloc .bloc-h{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px}
 .prog-bloc .phase-chip{font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:#fff; background:var(--ph-c); padding:3px 9px; border-radius:99px}
 .prog-bloc h4{margin:0; font-family:var(--display); font-size:15px; flex:1 1 auto}
@@ -482,9 +484,9 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='28/11 · ordre des séances';
+var VERSION='29/11 · fin de séance';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='25/11 · protocole';
+var SCRIPT_MIN='29/11 · fin de séance';
 // thème choisi sur cet appareil : 'galaxie' (par défaut) ou 'light' (thème clair d'origine)
 // thème par appareil : GnB (noir, rouge, blanc, par défaut depuis le 17/11/2026), Clair ou Galaxie
 function themeValide(t){return t==='light'||t==='galaxie'?t:'gnb'}
@@ -631,10 +633,28 @@ function progCard(s,open,pref,extra){
   var d=parseKey(s.date), blocs=s.blocs||[], nbEx=blocs.reduce(function(a,b){return a+b.exos.length},0), avenir=s.date>=key(today());
   var idc=(pref||'s')+'-'+s.date+'-'+(s.titre||''); while(SEANCES_PROG[idc])idc+='+';   // deux séances le même jour avec le même titre : chacune garde son contenu
   SEANCES_PROG[idc]=s;
-  return '<details class="prog" data-id="'+esc(idc)+'"'+(open?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700">'+esc(fmtLong(d))+(avenir?' <span class="pill s-ok" style="margin-left:4px">À venir</span>':'')+'</div><div class="tiny muted">'+esc(s.titre||'Prépa physique')+(nbEx?' · '+nbEx+' exercice'+(nbEx>1?'s':''):'')+(s.duree?' · '+esc(s.duree)+' min':'')+'</div>'+(extra||'')+
+  // 29/11/2026 : fin de séance (durée et RPE) saisie par l'athlète, écrite dans la séance du Sheet
+  var ath=S.mode==='athlete'&&!S.invite, fait=num(s.rpe)!=null, saisir=ath&&peutFinir(s), etat='';
+  if(ath&&fait)etat='<div style="margin-top:6px"><span class="pill s-ok">✓ Faite · '+esc(s.duree)+' min · RPE '+esc(s.rpe)+' · '+fmtN(load(s))+' UA</span></div>';
+  else if(saisir)etat='<div style="margin-top:6px"><span class="pill s-warn">À compléter : durée et RPE</span></div>';
+  return '<details class="prog" data-id="'+esc(idc)+'"'+(open?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700">'+esc(fmtLong(d))+(avenir?' <span class="pill s-ok" style="margin-left:4px">À venir</span>':'')+'</div><div class="tiny muted">'+esc(s.titre||'Prépa physique')+(nbEx?' · '+nbEx+' exercice'+(nbEx>1?'s':''):'')+(s.duree&&!fait?' · '+esc(s.duree)+' min':'')+'</div>'+etat+(extra||'')+
    (blocs.length>1?'<div class="phases">'+blocs.map(function(b){var f=phase(b.titre);return '<span style="background:'+f.c+'">'+f.l+' · '+b.exos.length+'</span>'}).join('')+'</div>':'')+'</div>'+
-   '<span class="blue-t" aria-hidden="true">▾</span></summary><div class="body"'+(open?'':' data-attente="1"')+'>'+(open?progCorps(s):'')+'</div></details>';
+   '<span class="blue-t" aria-hidden="true">▾</span></summary><div class="body"'+(open?'':' data-attente="1"')+'>'+(open?progCorps(s):'')+'</div>'+
+   (saisir?'<div class="fin-prog"><button class="btn '+(fait?'ghost':'primary')+' full" data-act="finProg" data-v="'+esc(idc)+'">'+(fait?'Modifier ma durée et mon RPE':'✓ Séance finie : saisir durée et RPE')+'</button></div>':'')+'</details>';
 }
+// une séance du programme peut être complétée (durée, RPE) le jour même et jusqu'à 14 jours après (même limite que le serveur)
+function peutFinir(s){var t=key(today()); return !!s&&s.date<=t&&s.date>=key(addDays(today(),-14))}
+// rang de la séance parmi celles du même jour et du même intitulé (le serveur retrouve ainsi la bonne séance du Sheet)
+function rangProg(s){var l=(S.programme||[]).filter(function(x){return x.date===s.date&&(x.titre||'')===(s.titre||'')}); return Math.max(1,l.indexOf(s)+1)}
+// séances du programme des 7 derniers jours (aujourd'hui compris) sans RPE : proposées en tête de « Saisir », et sur l'Accueil
+function progASaisir(){var t=key(today()), min=key(addDays(today(),-7)); return (S.programme||[]).filter(function(s){return s.date<=t&&s.date>=min&&num(s.rpe)==null}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0})}
+function finirProg(s){S.form={type:'Prépa physique',rpe:num(s.rpe)!=null?num(s.rpe):6,duree:s.duree||'',date:s.date,comment:'',intitule:'',choix:true,prog:{date:s.date,titre:s.titre||'Prépa physique',n:rangProg(s)}}; S.tab='seance'; render(); window.scrollTo(0,0)}
+function quandProg(s){var k=key(today()); return s.date===k?'aujourd\'hui':s.date===key(addDays(today(),-1))?'hier':fmtLong(parseKey(s.date))}
+var CAND_PROG=[];
+function homeFinSeance(){if(S.invite)return ''; var l=progASaisir(); if(!l.length)return ''; var s=l[0]; CAND_PROG=l;
+  return '<div class="card stack" style="gap:8px;border:1px solid var(--accent)"><div class="row between" style="flex-wrap:wrap;gap:6px"><h3 style="font-size:17px">'+esc(s.date===key(today())?'Séance d\'aujourd\'hui':s.date===key(addDays(today(),-1))?'Séance d\'hier':'Séance du '+fmtLong(parseKey(s.date)).toLowerCase())+'</h3><span class="pill s-warn">À compléter</span></div>'+
+   '<div class="small muted">'+esc(s.titre||'Prépa physique')+(l.length>1?' · et '+(l.length-1)+' autre'+(l.length>2?'s':'')+' à compléter':'')+'. Une fois finie, donne ta durée et ton RPE : ils vont directement dans ta séance.</div>'+
+   '<div><button class="btn primary" data-act="choixProg" data-v="0">Saisir durée et RPE</button></div></div>'}
 function progCorps(s){var blocs=s.blocs||[];
   return (blocs.length?'':'<p class="small muted" style="margin:10px 0 0">Pas de détail d\'exercices pour cette séance.</p>')+
    blocs.map(function(b){var f=phase(b.titre), t=b.titre&&b.titre!=='Programme'?b.titre:'';
@@ -694,7 +714,7 @@ function athHome(){
   '<div class="row between" style="align-items:center"><h1 class="title">'+(S.invite?'Suivi de ':'Bonjour ')+esc(S.profile.prenom)+'</h1><div class="avatar blue" aria-hidden="true">'+esc(initials(S.profile.prenom))+'</div></div></div>'+
   (STYLE==='anneaux'?sur('Anneaux',function(){return anneauxCard(m)}):'')+
   (S.invite?'<div class="card small" style="border:1px solid var(--accent)"><b>Accès en lecture seule.</b> Tu vois le programme, la planification, la charge d\'entraînement et les objectifs de '+esc(S.profile.prenom)+'. Les questionnaires de bien-être et les données de santé ne sont pas affichés ici.</div>':homeWellness(ws))+
-  sur('Échéances',homeEcheances)+sur('Reprise',homeReprise)+sur('Retour du préparateur',homeRetour)+sur('Bilan du mois',homeMensuel)+sur('Objectifs',homeObjectifs)+
+  sur('Fin de séance',homeFinSeance)+sur('Échéances',homeEcheances)+sur('Reprise',homeReprise)+sur('Retour du préparateur',homeRetour)+sur('Bilan du mois',homeMensuel)+sur('Objectifs',homeObjectifs)+
   '<div class="card stack" style="gap:14px"><div class="row between"><h3 style="font-size:17px">Ma semaine</h3><span class="small muted">'+nb+' séance'+(nb>1?'s':'')+'</span></div>'+
   '<div class="row" style="gap:6px;align-items:baseline"><span class="big blue-t">'+fmtN(m.c7)+'</span><span class="small muted">UA sur 7 jours</span></div>'+
   bars(m.d7,52,function(x){return DL[x.d.getDay()]},function(){return ''})+'</div>'+
@@ -931,13 +951,25 @@ function planDetail(w,ci,avant,fini){
     reperes+sur('Tableau annuel',function(){return tableauAnnuel(w,ci,avant,fini,UA)})+
     '<div class="card" style="padding:6px 14px"><div class="row between" style="padding:8px 0 4px"><h3 style="font-size:16px">Semaine par semaine</h3>'+(ci>=0?'<button class="btn ghost" data-act="planAuj" style="padding:5px 10px;font-size:12px">Cette semaine</button>':'')+'</div>'+mois+'</div>'+
     '<button class="btn ghost" data-act="planDetail" data-v="0">Retour à ma planification</button></div>'}function athSeance(){
-  var f=S.form, L=(num(f.duree)!=null)?num(f.duree)*f.rpe:null;
+  var f=S.form, L=(num(f.duree)!=null)?num(f.duree)*f.rpe:null, retour='<button class="btn ghost" style="width:44px;padding:0;border-radius:22px" data-act="tab" data-v="home" aria-label="Retour">'+I.back+'</button>';
+  // 29/11/2026 : s'il reste une séance du programme à compléter (7 derniers jours), on demande d'abord laquelle c'était,
+  // pour que la durée et le RPE aillent dans la séance écrite par le préparateur (et ne la comptent pas deux fois)
+  var cand=progASaisir();
+  if(!f.choix&&cand.length){CAND_PROG=cand;
+    return '<div class="wrap stack"><div class="row">'+retour+'<h1 class="title" style="font-size:24px">Saisir une séance</h1></div>'+
+     '<div class="card stack" style="gap:10px"><h3 style="font-size:17px">C\'était une séance de ton programme ?</h3><p class="small muted" style="margin:0">Ta durée et ton RPE iront directement dans la séance écrite par ton préparateur.</p>'+
+     cand.map(function(s,i){return '<button class="btn primary full" data-act="choixProg" data-v="'+i+'" style="justify-content:flex-start;text-align:left;height:auto;min-height:48px;padding:10px 14px"><span><b>'+esc(s.titre||'Prépa physique')+'</b><br><span class="tiny" style="opacity:.85">'+esc(quandProg(s))+'</span></span></button>'}).join('')+
+     '<button class="btn ghost full" data-act="choixAutre">Autre séance (club, match, compétition…)</button></div></div>'}
+  var pg=f.prog;
   return '<div class="wrap stack">'+
-  '<div class="row"><button class="btn ghost" style="width:44px;padding:0;border-radius:22px" data-act="tab" data-v="home" aria-label="Retour">'+I.back+'</button><h1 class="title" style="font-size:24px">Nouvelle séance</h1></div>'+
-  '<div><span class="lab">Type de séance</span><div class="chips">'+TYPES.map(function(t){return '<button class="chip" data-act="ftype" data-v="'+esc(t)+'" aria-pressed="'+(f.type===t)+'">'+esc(t)+'</button>'}).join('')+'</div></div>'+
-  '<div class="two"><div><label class="lab" for="f-date">Date</label><input id="f-date" type="date" class="field" value="'+esc(f.date||key(today()))+'" max="'+key(today())+'"></div>'+
+  '<div class="row">'+retour+'<h1 class="title" style="font-size:24px">'+(pg?'Fin de séance':'Nouvelle séance')+'</h1></div>'+
+  (pg?'<div class="prog-lien stack" style="gap:6px"><div class="tiny muted">Séance de ton programme</div><div style="font-family:var(--display);font-weight:700">'+esc(pg.titre)+'</div><div class="small muted">'+esc(fmtLong(parseKey(pg.date)))+'</div>'+
+     '<div class="tiny muted">Ta durée et ton RPE seront écrits dans cette séance (une 2e saisie remplace la 1re).</div>'+'<div><button class="btn ghost" data-act="choixChanger" style="padding:5px 10px;font-size:12px">Ce n\'était pas cette séance</button></div></div>'
+   :'<div><span class="lab">Type de séance</span><div class="chips">'+TYPES.map(function(t){return '<button class="chip" data-act="ftype" data-v="'+esc(t)+'" aria-pressed="'+(f.type===t)+'">'+esc(t)+'</button>'}).join('')+'</div></div>')+
+  (pg?'<div><label class="lab" for="f-dur">Durée réelle de la séance (min)</label><input id="f-dur" type="number" inputmode="numeric" min="1" max="600" class="field" value="'+esc(f.duree)+'"></div>'
+   :'<div class="two"><div><label class="lab" for="f-date">Date</label><input id="f-date" type="date" class="field" value="'+esc(f.date||key(today()))+'" max="'+key(today())+'"></div>'+
   '<div><label class="lab" for="f-dur">Durée (min)</label><input id="f-dur" type="number" inputmode="numeric" min="1" max="600" class="field" value="'+esc(f.duree)+'"></div></div>'+
-  '<div><label class="lab" for="f-int">Intitulé (facultatif)</label><input id="f-int" class="field" placeholder="Ex. slalom, régate, match…" value="'+esc(f.intitule)+'"></div>'+
+  '<div><label class="lab" for="f-int">Intitulé (facultatif)</label><input id="f-int" class="field" placeholder="Ex. slalom, régate, match…" value="'+esc(f.intitule)+'"></div>')+
   '<div><div class="row between"><span class="lab" style="margin:0">Difficulté ressentie (RPE)</span><span class="small blue-t" style="font-weight:600">'+f.rpe+' · '+esc(RPE_LAB[f.rpe])+'</span></div>'+
   '<div class="grid-rpe" style="margin-top:8px">'+RPE_LAB.map(function(_,n){return '<button class="num" data-act="frpe" data-v="'+n+'" aria-pressed="'+(f.rpe===n)+'" aria-label="RPE '+n+'">'+n+'</button>'}).join('')+'</div>'+
   '<p class="tiny muted" style="margin:6px 0 0">Évalue la séance entière, environ 30 minutes après la fin.</p></div>'+
@@ -947,7 +979,7 @@ function planDetail(w,ci,avant,fini){
   (actif('ressenti')?echelle('plaisir','Plaisir pendant la séance (facultatif)','1 = aucun · 5 = énorme',1,5)+echelle('technique','Qualité technique ressentie (facultatif)','1 = très mauvaise · 5 = excellente',1,5):'')+
   (actif('video')?'<div><label class="lab" for="f-vid">Lien vers une vidéo (facultatif)</label><input id="f-vid" type="url" inputmode="url" autocapitalize="none" spellcheck="false" class="field" placeholder="https://…" value="'+esc(f.video||'')+'"></div>':'')+
   '<div><label class="lab" for="f-com">Commentaire (facultatif)</label><textarea id="f-com" class="field" placeholder="Sensations, douleur, contexte…">'+esc(f.comment)+'</textarea></div>'+
-  '<button class="btn primary full" data-act="saveSeance"'+(S.busy?' disabled':'')+'>Enregistrer la séance</button></div>';
+  '<button class="btn primary full" data-act="saveSeance"'+(S.busy?' disabled':'')+'>'+(pg?'Enregistrer dans ma séance':'Enregistrer la séance')+'</button></div>';
 }
 // échelle à boutons du formulaire de séance ; retoucher la valeur choisie l'efface (réponse facultative)
 // « nom » = le formulaire concerné dans S : form (séance), wform (wellness) ou mform (bilan mensuel)
@@ -1232,7 +1264,9 @@ function seancesProgCard(r){
   // ce que l'athlète a saisi le même jour (séances de l'app) : fait / pas de saisie
   var saisies={}; r.se.forEach(function(s){if(s.id&&s.date)(saisies[s.date]=saisies[s.date]||[]).push(s)});
   var extra=function(s){var l=saisies[s.date]||[], h='';
-    if(l.length)h='<span class="pill s-ok">Saisie : '+l.map(function(x){return esc(x.duree)+' min · RPE '+esc(x.rpe)}).join(' + ')+'</span>';
+    // durée et RPE écrits dans la séance du Sheet (par toi, ou par l'athlète en fin de séance depuis le 29/11/2026)
+    if(num(s.rpe)!=null)h='<span class="pill s-ok">Faite : '+esc(s.duree)+' min · RPE '+esc(s.rpe)+' · '+fmtN(load(s))+' UA</span>';
+    else if(l.length)h='<span class="pill s-ok">Saisie : '+l.map(function(x){return esc(x.duree)+' min · RPE '+esc(x.rpe)}).join(' + ')+'</span>';
     else if(s.date<kt)h='<span class="pill s-na">Pas de saisie de l\'athlète</span>';
     else if(s.date===kt)h='<span class="pill s-warn">Aujourd\'hui</span>';
     return h?'<div style="margin-top:6px">'+h+'</div>':''};
@@ -1518,6 +1552,10 @@ app.addEventListener('click',function(e){
   else if(a==='sel'){S.selected=v||null; render()}
   else if(a==='refresh'){loadCoach().then(function(ok){if(ok)toast('Données actualisées')})}
   else if(a==='saveSeance')saveSeance();
+  else if(a==='finProg'){var sp=SEANCES_PROG[v]; if(sp)finirProg(sp)}
+  else if(a==='choixProg'){var sc2=CAND_PROG[+v]; if(sc2)finirProg(sc2)}
+  else if(a==='choixAutre'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:'',choix:true}; render()}
+  else if(a==='choixChanger'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''}; render(); window.scrollTo(0,0)}
   else if(a==='login'){var v=(document.getElementById('lg-code')||{}).value||''; v=v.trim(); if(!v){toast('Entre ton code.');return} doLogin(v,false)}
   else if(a==='logout'){store('suivi_code',null); try{localStorage.removeItem('suivi_data'); localStorage.removeItem('suivi_copies')}catch(e){}
     PARAMS={}; S.profile=null; S.mySeances=[]; S.myWellness=[]; S.programme=[]; S.roster=null; S.chrono=null; S.tab='home'; S.error=null; S.busy=false; S.mode='login';
@@ -1559,14 +1597,14 @@ app.addEventListener('input',function(e){var t=e.target;
 function saveSeance(){
   var f=S.form, d=num(f.duree); if(d==null||d<=0||d>600){toast('Indique une durée entre 1 et 600 minutes.');return}
   var vid=String(f.video||'').trim(); if(vid&&!/^https:\/\/\S+$/.test(vid)){toast('Le lien vidéo doit commencer par https://');return}
-  var doc={date:f.date||key(today()),type:f.type,intitule:f.intitule,duree:d,rpe:f.rpe,comment:f.comment};
+  var pg=f.prog, doc=pg?{date:pg.date,titre:pg.titre,n:pg.n,duree:d,rpe:f.rpe,comment:f.comment}:{date:f.date||key(today()),type:f.type,intitule:f.intitule,duree:d,rpe:f.rpe,comment:f.comment};
   // réponses en plus : envoyées seulement si l'outil est actif (le serveur revérifie)
   if(actif('rpe2')){doc.rpeResp=f.rpeResp==null?'':f.rpeResp; doc.rpeMusc=f.rpeMusc==null?'':f.rpeMusc}
   if(actif('ressenti')){doc.plaisir=f.plaisir==null?'':f.plaisir; doc.technique=f.technique==null?'':f.technique}
   if(actif('video'))doc.video=vid;
   S.busy=true; render();
-  call('saveSeance',[PARAMS.a,PARAMS.k,doc])
-  .then(function(data){setAth(data); S.busy=false; S.form={type:f.type,rpe:6,duree:60,date:null,comment:'',intitule:''}; S.tab='home'; render(); toast('Séance enregistrée : '+fmtN(d*f.rpe)+' UA')})
+  call(pg?'saveSeanceProgrammee':'saveSeance',[PARAMS.a,PARAMS.k,doc])
+  .then(function(data){setAth(data); S.busy=false; S.form={type:pg?'Entraînement club':f.type,rpe:6,duree:60,date:null,comment:'',intitule:''}; S.tab='home'; render(); toast((pg?'Enregistré dans ta séance : ':'Séance enregistrée : ')+fmtN(d*f.rpe)+' UA')})
   .catch(function(e){S.busy=false; render(); toast(errMsg(e))});
 }
 function saveW(){

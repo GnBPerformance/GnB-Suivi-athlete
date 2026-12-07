@@ -329,6 +329,52 @@ th{color:var(--accent)}
 .prog-bloc{margin-top:12px; border-radius:12px; border-left:5px solid var(--ph-c); background:var(--ph-bg); padding:10px 12px 4px}
 .prog-bloc:first-child{margin-top:10px}
 .fin-prog{padding:12px 0 4px}
+/* ---------- fiche séance en PDF (07/12/2026, modèle « A + C » choisi par lui : échauffement / retour au calme en tableau, corps de séance en cartes).
+   Construite hors écran dans #impression, puis « Imprimer → Enregistrer en PDF ». Une page si possible (réduction jusqu'à 30 %), sinon plusieurs, sans couper une carte. */
+#impression{position:absolute; left:-10000px; top:0; width:794px; background:#FFFFFF; color:#111113}
+#impression .fiche{width:794px; background:#FFFFFF; color:#111113; font-family:'IBM Plex Sans',Arial,sans-serif; font-size:12px; line-height:1.3}
+@media print{
+  @page{size:A4; margin:0}
+  html,body{background:#FFFFFF!important}
+  body>*:not(#impression){display:none!important}
+  body::before{display:none!important}
+  #impression{position:static; left:0}
+  #impression *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+.fi-tete{background:#0A0A0B; color:#FFFFFF; padding:14px 28px; display:flex; align-items:center; gap:22px}
+.fi-tete img{height:74px; width:132px; object-fit:contain}
+.fi-k{font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:14px; letter-spacing:2px; color:#FF4A50}
+.fi-date{font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:32px; line-height:1.05}
+.fi-sous{font-size:13px; color:#C9C9CF; margin-top:4px}
+.fi-info{display:flex; flex-direction:column; gap:6px; font-size:12px; text-align:right; flex:none} .fi-info span{color:#A1A1AA} .fi-info b{font-size:14px}
+.fi-barre{height:5px; background:#E1161E}
+.fi-corps{padding:14px 28px 4px}
+.fi-sec{margin-bottom:12px}
+.fi-h2{margin:0 0 8px; display:flex; align-items:center; gap:8px; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:19px; letter-spacing:1px; color:#111113; break-after:avoid}
+.fi-h2 i{display:inline-block; width:5px; height:16px; background:#E1161E; transform:skewX(-20deg)}
+.fi-h2 span{font-family:'IBM Plex Sans',Arial,sans-serif; font-weight:500; font-size:12px; color:#5B5B63; letter-spacing:0}
+.fi-tr{display:grid; grid-template-columns:24px 96px minmax(0,1fr) 46px 110px 48px 26px; column-gap:10px; align-items:center; padding:5px 0; border-bottom:1px solid #E4E4E7; break-inside:avoid}
+.fi-th{border-bottom:2px solid #0A0A0B; padding-top:0; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.5px; color:#3F3F46; text-transform:uppercase}
+.fi-n{font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:15px; color:#A51C24}
+.fi-tr img{width:96px; height:52px; object-fit:contain; background:#FFFFFF}
+.fi-nom{font-weight:600; font-size:12.5px} .fi-cons{color:#52525B; font-size:11px}
+.fi-box{width:13px; height:13px; border:1.5px solid #3F3F46; border-radius:2px}
+.fi-cartes{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.fi-carte{border:1px solid #DCDCE0; border-radius:8px; overflow:hidden; display:flex; flex-direction:column; break-inside:avoid}
+.fi-ct{background:#0A0A0B; color:#FFFFFF; display:flex; align-items:center; gap:8px; padding:6px 10px}
+.fi-num{background:#E1161E; font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:14px; padding:0 7px; transform:skewX(-12deg)}
+.fi-cnom{flex:1; min-width:0; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:16.5px; letter-spacing:.3px}
+.fi-fait{display:flex; align-items:center; gap:5px; font-size:11px; color:#D4D4D8} .fi-fait i{width:12px; height:12px; border:1.5px solid #FFFFFF; border-radius:2px}
+.fi-cb{padding:8px 10px 10px; display:flex; flex-direction:column; gap:7px}
+.fi-chips{display:flex; flex-wrap:wrap; gap:5px} .fi-chips span{background:#EFEFF1; border-radius:4px; padding:2px 7px; font-size:11px; font-weight:600}
+.fi-row{display:flex; gap:8px; align-items:center}
+/* photos larges (deux positions et une flèche) : sur toute la largeur de la carte, QR à côté, consigne dessous (07/12, « la photo risque d'être un peu petite ») */
+.fi-photo{flex:1; min-width:0; height:96px; object-fit:contain; border-radius:6px; background:#FFFFFF}
+.fi-txt{font-size:11.5px; color:#27272A} .fi-txt b{color:#A51C24; font-size:10px; letter-spacing:1px}
+.fi-qr{width:74px; flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9.5px; font-weight:700; color:#A51C24; text-align:center}
+.fi-pied{padding:2px 28px 16px; break-inside:avoid}
+.fi-cases{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px} .fi-cases div{border:1.5px solid #0A0A0B; border-radius:6px; padding:7px 10px}
+.fi-mention{display:flex; justify-content:space-between; gap:10px; font-size:10px; color:#5B5B63; margin-top:8px}
 .prog-lien{border:1px solid var(--accent); border-radius:12px; padding:12px 14px}
 .prog-bloc .bloc-h{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px}
 .prog-bloc .phase-chip{font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:#fff; background:var(--ph-c); padding:3px 9px; border-radius:99px}
@@ -445,7 +491,7 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='02/12 · tests';
+var VERSION='07/12 · fiche PDF';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='02/12 · tests';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -594,8 +640,73 @@ function progCard(s,open,pref,extra){
   return '<details class="prog" data-id="'+esc(idc)+'"'+(open?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700">'+esc(fmtLong(d))+(avenir?' <span class="pill s-ok" style="margin-left:4px">À venir</span>':'')+'</div><div class="tiny muted">'+esc(s.titre||'Prépa physique')+(nbEx?' · '+nbEx+' exercice'+(nbEx>1?'s':''):'')+(s.duree&&!fait?' · '+esc(s.duree)+' min':'')+'</div>'+etat+(extra||'')+
    (blocs.length>1?'<div class="phases">'+blocs.map(function(b){var f=phase(b.titre);return '<span style="background:'+f.c+'">'+f.l+' · '+b.exos.length+'</span>'}).join('')+'</div>':'')+'</div>'+
    '<span class="blue-t" aria-hidden="true">▾</span></summary><div class="body"'+(open?'':' data-attente="1"')+'>'+(open?progCorps(s):'')+'</div>'+
-   (saisir?'<div class="fin-prog"><button class="btn '+(fait?'ghost':'primary')+' full" data-act="finProg" data-v="'+esc(idc)+'">'+(fait?'Modifier ma durée et mon RPE':'✓ Séance finie : saisir durée et RPE')+'</button></div>':'')+'</details>';
+   ((saisir||nbEx)?'<div class="fin-prog stack" style="gap:8px">'+(saisir?'<button class="btn '+(fait?'ghost':'primary')+' full" data-act="finProg" data-v="'+esc(idc)+'">'+(fait?'Modifier ma durée et mon RPE':'✓ Séance finie : saisir durée et RPE')+'</button>':'')+
+     (nbEx?'<button class="btn ghost full" data-act="pdfSeance" data-v="'+esc(idc)+'">'+I.pdf+'Télécharger la fiche (PDF)</button>':'')+'</div>':'')+'</details>';
 }
+I.pdf='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px;vertical-align:-3px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15l3 3 3-3"/></svg>';
+// ---------- fiche séance en PDF (07/12/2026) : modèle « A + C » choisi par lui sur la planche de propositions.
+// Échauffement et retour au calme en tableau, corps de séance en cartes ; QR code vers la vidéo de chaque exercice, photo de la séance.
+// Une page si possible (réduction jusqu'à 30 %), sinon plusieurs pages (recto-verso) sans couper une carte ni une ligne.
+// Pas de fichier fabriqué dans l'app : la fiche est imprimée (« Enregistrer en PDF »), ce qui garde les photos du Drive et le logo.
+var LOGO_URL=CHEZ_GOOGLE?'https://gnbperformance.github.io/GnB-Suivi-athlete/logo.webp':'logo.webp';
+var QR_LIB='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+var TITRE_PAGE=document.title;
+function chargerQR(){if(window.qrcode)return Promise.resolve(true);
+  return new Promise(function(ok){var fini=false, fin=function(v){if(!fini){fini=true; ok(v)}}, s=document.createElement('script');
+    s.src=QR_LIB; s.async=true; s.onload=function(){fin(!!window.qrcode)}; s.onerror=function(){fin(false)}; setTimeout(function(){fin(!!window.qrcode)},6000); document.head.appendChild(s)})}
+// QR code en SVG (modules noirs sur fond blanc, marge de 4 modules exigée par la norme pour la lecture)
+function qrSvg(url,taille){try{var q=window.qrcode(0,'M'); q.addData(url); q.make(); var n=q.getModuleCount(), d='';
+    for(var r=0;r<n;r++){var c=0; while(c<n){if(q.isDark(r,c)){var s0=c; while(c<n&&q.isDark(r,c))c++; d+='M'+s0+' '+r+'h'+(c-s0)+'v1h-'+(c-s0)+'z'} else c++}}
+    return '<svg viewBox="-4 -4 '+(n+8)+' '+(n+8)+'" width="'+taille+'" height="'+taille+'" role="img" aria-label="QR code de la vidéo" shape-rendering="crispEdges"><rect x="-4" y="-4" width="'+(n+8)+'" height="'+(n+8)+'" fill="#FFFFFF"/><path d="'+d+'" fill="#000000"/></svg>'}catch(e){return ''}}
+function doseTxt(e){return [e.reps?(/^\d+$/.test(e.reps)?e.reps+' reps':e.reps):'', e.charge?e.charge+(/^[0-9,]+$/.test(e.charge)?' kg':''):'', e.repos?'repos '+e.repos:''].filter(function(x){return x}).join(' · ')}
+function chipsEx(e){var c=[]; if(e.series)c.push(e.series+(/^\d+$/.test(e.series)?(e.series==='1'?' série':' séries'):''));
+  if(e.reps)c.push(/^\d+$/.test(e.reps)?e.reps+' reps':e.reps); if(e.charge)c.push(e.charge+(/^[0-9,]+$/.test(e.charge)?' kg':''));
+  if(e.repos)c.push('Repos '+e.repos); if(e.rpe)c.push('RPE '+e.rpe); if(e.methode&&!/^classique$/i.test(e.methode))c.push(e.methode); return c}
+function ficheSeanceHtml(s,qui,avecQR){
+  var d=parseKey(s.date), blocs=(s.blocs||[]).filter(function(b){return b.exos&&b.exos.length}), fait=num(s.rpe)!=null;
+  var vid=function(e,t){return /^https:\/\//.test(e.video||'')?(avecQR?qrSvg(e.video,t):'<span class="fi-cons">Vidéo : dans l\'app</span>'):''};
+  var img=function(e,cls){return /^https?:\/\//.test(e.photo||'')?'<img class="'+cls+'" src="'+esc(taillePhoto(e.photo,480))+'" alt="" referrerpolicy="no-referrer">':''};
+  var phases=blocs.map(function(b){return phase(b.titre).l}).filter(function(x,i,a){return a.indexOf(x)===i});
+  var secs=blocs.map(function(b){var f=phase(b.titre), t=b.titre&&b.titre!=='Programme'?b.titre:f.l;
+    var h='<h2 class="fi-h2"><i></i>'+esc(t.toUpperCase())+(t.toLowerCase()!==f.l.toLowerCase()?' <span>· '+esc(f.l)+'</span>':'')+'</h2>';
+    if(f.k!=='corps')return '<section class="fi-sec">'+h+'<div class="fi-tr fi-th"><span>N°</span><span>Photo</span><span>Exercice et consigne</span><span>Séries</span><span>Dose</span><span>Vidéo</span><span>Fait</span></div>'+
+      b.exos.map(function(e,i){var cons=[e.consigne,e.general&&e.general.trim()!==String(e.consigne||'').trim()?e.general:''].filter(function(x){return x}).join(' · ');
+        return '<div class="fi-tr"><span class="fi-n">'+(i+1)+'</span><span>'+img(e,'')+'</span><div><span class="fi-nom">'+(e.methode&&!/^classique$/i.test(e.methode)?esc(e.methode)+' · ':'')+esc(e.nom)+'</span>'+(cons?' <span class="fi-cons">· '+esc(cons)+'</span>':'')+'</div>'+
+          '<span>'+esc(e.series||'')+'</span><span style="font-weight:600">'+esc(doseTxt(e))+(e.rpe?' · RPE '+esc(e.rpe):'')+'</span><span>'+vid(e,46)+'</span><span class="fi-box"></span></div>'}).join('')+'</section>';
+    return '<section class="fi-sec">'+h+'<div class="fi-cartes">'+b.exos.map(function(e,i){var q=vid(e,76), ph=img(e,'fi-photo'), cons=e.consigne||e.general?'<div class="fi-txt"><b>À RETENIR </b>'+esc(e.consigne||'')+(e.general&&e.general.trim()!==String(e.consigne||'').trim()?(e.consigne?' · ':'')+esc(e.general):'')+'</div>':'';
+      return '<article class="fi-carte"><div class="fi-ct"><span class="fi-num">'+(i+1)+'</span><span class="fi-cnom">'+esc(e.nom)+'</span><span class="fi-fait"><i></i>Fait</span></div><div class="fi-cb">'+
+        '<div class="fi-chips">'+chipsEx(e).map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div>'+
+        (ph||q?'<div class="fi-row">'+(ph||'<span style="flex:1"></span>')+(q?'<div class="fi-qr">'+q+'<span>'+(avecQR?'Scanne la vidéo':'')+'</span></div>':'')+'</div>':'')+cons+'</div></article>'}).join('')+'</div></section>'});
+  return '<header class="fi-tete"><img src="'+esc(LOGO_URL)+'" alt="GnB Performance"><div style="flex:1;min-width:0"><div class="fi-k">SÉANCE DU</div><div class="fi-date">'+esc(fmtLong(d).toUpperCase())+'</div>'+
+    '<div class="fi-sous">'+esc([s.titre||'Prépa physique'].concat(phases).join(' · '))+'</div></div>'+
+    '<div class="fi-info">'+(qui?'<div><span>Athlète</span> <b>'+esc(qui)+'</b></div>':'')+(s.duree&&!fait?'<div><span>Durée prévue</span> <b>'+esc(s.duree)+' min</b></div>':'')+(fait?'<div><span>Faite</span> <b>'+esc(s.duree)+' min · RPE '+esc(s.rpe)+'</b></div>':'')+'</div></header><div class="fi-barre"></div>'+
+    '<div class="fi-corps">'+(secs.join('')||'<p>Pas de détail d\'exercices pour cette séance.</p>')+'</div>'+
+    '<footer class="fi-pied"><div class="fi-cases"><div><b>Durée réelle</b> '+(fait?esc(s.duree)+' min':'........ min')+'</div><div><b>RPE séance</b> '+(fait?esc(s.rpe)+' / 10':'........ / 10')+'</div><div><b>Douleur / ressenti</b> ..............</div></div>'+
+    '<div class="fi-mention"><span>GnB Performance · fiche générée depuis l\'app le '+esc(fmtDate(today()))+'</span><span>Durée et RPE à saisir aussi dans l\'app après la séance</span></div></footer>'}
+// une seule page A4 (1123 px à l'écran) si la fiche dépasse de 30 % au plus ; au-delà, plusieurs pages
+var PAGE_A4=1115;
+// réduction : la fiche est élargie d'autant (794 / z) pour remplir toujours la largeur de la page, puis on vérifie qu'elle tient
+function ajusterFiche(f){f.style.zoom=''; f.style.width='794px'; var h=f.scrollHeight; if(h<=PAGE_A4)return 1;
+  if(h<=PAGE_A4*1.3){var z=PAGE_A4/h; for(var k=0;k<4;k++){f.style.width=Math.round(794/z)+'px'; var h2=f.scrollHeight; if(h2*z<=PAGE_A4)break; z=PAGE_A4/h2}
+    f.style.zoom=String(Math.floor(z*1000)/1000); return 1}
+  return Math.ceil(h/PAGE_A4)}
+function imprimerSeance(s,qui){
+  if(S.pdfBusy)return; S.pdfBusy=true; toast('Préparation de la fiche…');
+  chargerQR().then(function(okQR){
+    var old=document.getElementById('impression'); if(old)old.remove();
+    var box=document.createElement('div'); box.id='impression'; box.innerHTML='<div class="fiche">'+ficheSeanceHtml(s,qui,okQR)+'</div>'; document.body.appendChild(box);
+    var imgs=[].slice.call(box.querySelectorAll('img'));
+    return Promise.all(imgs.map(function(im){return new Promise(function(r){
+      im.addEventListener('error',function(){var m=/googleusercontent\.com\/d\/([\w-]+)/.exec(im.src); if(m&&!im.getAttribute('data-fb')){im.setAttribute('data-fb','1'); im.src='https://drive.google.com/thumbnail?id='+m[1]+'&sz=w480'} else {im.style.visibility='hidden'; r()}});
+      if(im.complete&&im.naturalWidth)return r(); im.addEventListener('load',function(){r()}); setTimeout(r,6000)})})).then(function(){
+      var pages=ajusterFiche(box.querySelector('.fiche'));
+      document.title='Séance '+s.date+(qui?' - '+qui:'');
+      S.pdfPages=pages; setTimeout(function(){try{window.print()}catch(e){toast('Impression impossible sur cet appareil.')}},60);
+      if(!okQR)toast('QR codes indisponibles (pas de réseau) : les vidéos restent dans l\'app.');
+    });
+  }).catch(function(e){toast(errMsg(e))}).then(function(){S.pdfBusy=false});
+}
+window.addEventListener('afterprint',function(){var b=document.getElementById('impression'); if(b)b.remove(); document.title=TITRE_PAGE});
 // une séance du programme peut être complétée (durée, RPE) le jour même et jusqu'à 14 jours après (même limite que le serveur)
 function peutFinir(s){var t=key(today()); return !!s&&s.date<=t&&s.date>=key(addDays(today(),-14))}
 // rang de la séance parmi celles du même jour et du même intitulé (le serveur retrouve ainsi la bonne séance du Sheet)
@@ -1505,6 +1616,7 @@ app.addEventListener('click',function(e){
   else if(a==='refresh'){loadCoach().then(function(ok){if(ok)toast('Données actualisées')})}
   else if(a==='saveSeance')saveSeance();
   else if(a==='finProg'){var sp=SEANCES_PROG[v]; if(sp)finirProg(sp)}
+  else if(a==='pdfSeance'){var sq=SEANCES_PROG[v]; if(sq){var quiP=S.mode==='coach'?(((S.roster&&S.roster.athletes)||[]).filter(function(x){return x.id===S.selected})[0]||{}).prenom:(S.profile&&S.profile.prenom); imprimerSeance(sq,quiP||'')}}
   else if(a==='choixProg'){var sc2=CAND_PROG[+v]; if(sc2)finirProg(sc2)}
   else if(a==='choixAutre'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:'',choix:true}; render()}
   else if(a==='choixChanger'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''}; render(); window.scrollTo(0,0)}

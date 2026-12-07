@@ -491,9 +491,9 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='07/12 · fiche PDF';
+var VERSION='07/12 · routines';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='02/12 · tests';
+var SCRIPT_MIN='07/12 · routines';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -634,7 +634,7 @@ function progCard(s,open,pref,extra){
   var idc=(pref||'s')+'-'+s.date+'-'+(s.titre||''); while(SEANCES_PROG[idc])idc+='+';   // deux séances le même jour avec le même titre : chacune garde son contenu
   SEANCES_PROG[idc]=s;
   // 29/11/2026 : fin de séance (durée et RPE) saisie par l'athlète, écrite dans la séance du Sheet
-  var ath=S.mode==='athlete'&&!S.invite, fait=num(s.rpe)!=null, saisir=ath&&peutFinir(s), etat='';
+  var ath=S.mode==='athlete'&&!S.invite, fait=num(s.rpe)!=null&&s.date<=key(today()), saisir=ath&&peutFinir(s), etat='';
   if(ath&&fait)etat='<div style="margin-top:6px"><span class="pill s-ok">✓ Faite · '+esc(s.duree)+' min · RPE '+esc(s.rpe)+' · '+fmtN(load(s))+' UA</span></div>';
   else if(saisir)etat='<div style="margin-top:6px"><span class="pill s-warn">À compléter : durée et RPE</span></div>';
   return '<details class="prog" data-id="'+esc(idc)+'"'+(open?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700">'+esc(fmtLong(d))+(avenir?' <span class="pill s-ok" style="margin-left:4px">À venir</span>':'')+'</div><div class="tiny muted">'+esc(s.titre||'Prépa physique')+(nbEx?' · '+nbEx+' exercice'+(nbEx>1?'s':''):'')+(s.duree&&!fait?' · '+esc(s.duree)+' min':'')+'</div>'+etat+(extra||'')+
@@ -706,6 +706,61 @@ function imprimerSeance(s,qui){
     });
   }).catch(function(e){toast(errMsg(e))}).then(function(){S.pdfBusy=false});
 }
+// ---------- routines (07/12/2026, système « C » choisi par lui) : écrites une fois dans l'onglet Routines du Sheet, montrées ici
+// chaque jour qui correspond à leurs réglages (jours, rythme, début, fin, dates sautées), dans l'ordre : moment, puis numéro d'ordre.
+var MOMENTS_ORDRE={'Matin':0,'Avant la séance':1,'Dans la journée':3,'Après la séance':4,'Soir':5};
+var JOURS_C=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+function lundiDe(d){return addDays(d,-((d.getDay()+6)%7))}
+function routineLe(r,k,progs){if(!r||!k)return false; if(r.debut&&k<r.debut)return false; if(r.fin&&k>r.fin)return false; if((r.sautees||[]).indexOf(k)>=0)return false;
+  var d=parseKey(k), j=r.jours;
+  if(j==='seance'){if(!(progs||S.programme||[]).some(function(s){return s.date===k}))return false}
+  else if(j!=='tous'){if(!(j&&j.length)||j.indexOf(d.getDay())<0)return false}
+  var ry=r.rythme||1; if(ry>1){var sem=Math.round(diffDays(lundiDe(d),lundiDe(parseKey(r.debut||k)))/7); if(((sem%ry)+ry)%ry!==0)return false}
+  return true}
+function momentRang(r){var m=MOMENTS_ORDRE[r.moment]; return m==null?3:m}
+function trierRoutines(l){return l.slice().sort(function(a,b){return momentRang(a)-momentRang(b)||(a.ordre||0)-(b.ordre||0)})}
+function routinesLe(k,liste,progs){return trierRoutines((liste||S.routines||[]).filter(function(r){return routineLe(r,k,progs)}))}
+function routineFaite(nom,k,faites){var n=String(nom).toLowerCase(); return (faites||S.routinesFaites||[]).filter(function(f){return f.date===k&&String(f.nom).toLowerCase()===n})[0]||null}
+function joursTxt(r){var j=r.jours==='tous'?'Tous les jours':r.jours==='seance'?'Les jours de séance':(r.jours||[]).slice().sort(function(a,b){return ((a+6)%7)-((b+6)%7)}).map(function(x){return JOURS_C[x]}).join(', ')||'Jours à régler';
+  return j+((r.rythme||1)>1?' · 1 semaine sur '+r.rythme:'')+(r.moment?' · '+String(r.moment).toLowerCase():'')}
+function routineParNom(nom){var n=String(nom).toLowerCase(); return (S.routines||[]).filter(function(r){return r.nom.toLowerCase()===n})[0]||null}
+// Accueil : la journée dans l'ordre (routines du matin et d'avant, la séance du jour, puis les routines d'après et du soir)
+function homeRoutines(){if(S.invite)return ''; var k=key(today()), l=routinesLe(k); if(!l.length)return '';
+  var seance=(S.programme||[]).filter(function(s){return s.date===k})[0], items=[], placee=false;
+  l.forEach(function(r){if(seance&&!placee&&momentRang(r)>=3){items.push({s:seance}); placee=true} items.push({r:r})}); if(seance&&!placee)items.push({s:seance});
+  var n=0, nb=l.filter(function(r){return routineFaite(r.nom,k)}).length;
+  return '<div class="card stack" style="gap:10px"><div class="row between" style="flex-wrap:wrap;gap:6px"><h3 style="font-size:17px">Ma journée</h3><span class="pill '+(nb===l.length?'s-ok':'s-warn')+'">Routines '+nb+' / '+l.length+'</span></div>'+
+   items.map(function(it){
+     if(it.s)return '<div class="row" style="gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span class="pill s-ok">Séance</span><div style="flex:1;min-width:0"><b>'+esc(it.s.titre||'Prépa physique')+'</b></div><button class="btn ghost" data-act="tab" data-v="prog" style="padding:5px 10px;font-size:12px">Voir</button></div>';
+     var r=it.r, f=routineFaite(r.nom,k), form=S.rtForm&&S.rtForm.nom===r.nom; n++;
+     return '<div class="stack" style="gap:6px;padding:6px 0;border-top:1px solid var(--line)"><div class="row" style="gap:10px;align-items:center"><span style="font-family:var(--display);font-weight:800;color:var(--rouge-logo-t);width:16px">'+n+'</span>'+
+       '<div style="flex:1;min-width:0"><b>'+esc(r.nom)+'</b><div class="tiny muted">'+esc([r.type,String(r.moment||'').toLowerCase()].filter(function(x){return x}).join(' · '))+(f&&f.duree?' · '+esc(f.duree)+' min · RPE '+esc(f.rpe):'')+'</div></div>'+
+       '<button class="btn ghost" data-act="rtVoir" data-v="'+esc(r.nom)+'" style="padding:5px 10px;font-size:12px">Voir</button>'+
+       '<button class="btn '+(f?'primary':'ghost')+'" data-act="rtFait" data-v="'+esc(r.nom)+'" style="padding:5px 10px;font-size:12px"'+(S.busy?' disabled':'')+' aria-pressed="'+(!!f)+'">'+(f?'✓ Fait':'Fait ?')+'</button></div>'+
+       (form?'<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap"><div><label class="lab" for="rt-dur">Durée (min)</label><input id="rt-dur" type="number" inputmode="numeric" min="1" max="600" class="field" style="width:110px" value="'+esc(S.rtForm.duree||'')+'"></div>'+
+         '<div><label class="lab" for="rt-rpe">RPE</label><select id="rt-rpe" class="field" style="width:120px"><option value=""'+(S.rtForm.rpe==null?' selected':'')+'>Choisir</option>'+RPE_LAB.map(function(lb,i){return '<option value="'+i+'"'+(S.rtForm.rpe===i?' selected':'')+'>'+i+' · '+esc(lb)+'</option>'}).join('')+'</select></div>'+
+         '<button class="btn primary" data-act="rtSave" data-v="'+esc(r.nom)+'"'+(S.busy?' disabled':'')+'>Enregistrer</button><button class="btn ghost" data-act="rtAnnuler">Annuler</button></div>':'')+'</div>'}).join('')+'</div>'}
+// Programme : « Mes routines », chacune avec son contenu, ses jours et sa fiche PDF
+function routinesProgSection(){var l=trierRoutines(S.routines||[]); if(!l.length)return ''; var k=key(today());
+  return '<h3 style="font-size:17px;margin-top:8px">Mes routines</h3>'+l.map(function(r){var auj=routineLe(r,k), f=auj&&routineFaite(r.nom,k);
+    return '<details class="prog" id="rt-'+esc(r.nom.replace(/[^\w-]/g,'_'))+'"'+(S.rtOuverte===r.nom?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700">'+esc(r.nom)+(auj?' <span class="pill '+(f?'s-ok':'s-warn')+'" style="margin-left:4px">'+(f?'✓ Faite aujourd\'hui':'Aujourd\'hui')+'</span>':'')+'</div>'+
+      '<div class="tiny muted">'+esc([r.type,joursTxt(r)].filter(function(x){return x}).join(' · '))+'</div></div><span class="blue-t" aria-hidden="true">▾</span></summary><div class="body">'+progCorps(r)+'</div>'+
+      '<div class="fin-prog"><button class="btn ghost full" data-act="pdfRoutine" data-v="'+esc(r.nom)+'">'+I.pdf+'Télécharger la fiche (PDF)</button></div></details>'}).join('')}
+// fiche PDF d'une séance : les routines du même jour s'y ajoutent dans l'ordre (avant : matin et avant la séance ; après : le reste)
+function seanceAvecRoutines(s,liste,progs){var l=routinesLe(s.date,liste,progs); if(!l.length)return s;
+  var bl=function(r){return (r.blocs||[]).map(function(b){return {titre:'Routine · '+r.nom+(b.titre&&b.titre!=='Programme'?' · '+b.titre:''),exos:b.exos}})};
+  var av=[], ap=[]; l.forEach(function(r){(momentRang(r)<3?av:ap).push.apply(momentRang(r)<3?av:ap,bl(r))});
+  var o={}; for(var x in s)o[x]=s[x]; o.blocs=av.concat(s.blocs||[]).concat(ap); return o}
+function saveRoutineCall(doc){S.busy=true; render();
+  call('saveRoutine',[PARAMS.a,PARAMS.k,doc]).then(function(data){setAth(data); S.busy=false; S.rtForm=null; render(); toast(doc.fait===false?'Routine décochée':'Routine faite'+(doc.duree?' : '+fmtN(doc.duree*doc.rpe)+' UA':''))})
+  .catch(function(e){S.busy=false; render(); toast(errMsg(e))})}
+// fiche préparateur : routines actives et régularité sur les 4 dernières semaines (jours prévus / jours cochés « Fait »)
+function routinesCoachCard(r){var p=S.progCoach[r.id]; if(!p||p.etat!=='ok'||!(p.routines||[]).length)return '';
+  var t=today(), act=trierRoutines(p.routines.filter(function(x){return x.statut==='Active'})), autres=p.routines.filter(function(x){return x.statut!=='Active'});
+  var regul=function(x){var prev=0, fait=0; for(var i=0;i<28;i++){var k=key(addDays(t,-i)); if(routineLe(x,k,p.l)){prev++; if(routineFaite(x.nom,k,p.faites))fait++}} return {prev:prev,fait:fait}};
+  return '<div class="card stack" style="gap:10px;margin-top:12px"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:16px">Routines de '+esc(r.name)+'</h3><span class="tiny muted">onglet Routines · régularité sur 28 jours</span></div>'+
+   (act.length?act.map(function(x){var g=regul(x); return '<div class="row between small" style="gap:8px;border-top:1px solid var(--line);padding-top:6px"><div style="min-width:0"><b>'+esc(x.nom)+'</b><div class="tiny muted">'+esc([x.type,joursTxt(x)].filter(function(y){return y}).join(' · '))+(x.charge?' · compte dans la charge':'')+'</div></div><span class="pill '+(g.prev&&g.fait/g.prev>=0.8?'s-ok':g.prev?'s-warn':'s-na')+'">'+(g.prev?g.fait+' / '+g.prev:'pas encore prévue')+'</span></div>'}).join(''):'<p class="small muted" style="margin:0">Aucune routine active.</p>')+
+   (autres.length?'<div class="tiny muted">En pause ou terminées : '+esc(autres.map(function(x){return x.nom+' ('+x.statut.toLowerCase()+')'}).join(', '))+'</div>':'')+'</div>'}
 window.addEventListener('afterprint',function(){var b=document.getElementById('impression'); if(b)b.remove(); document.title=TITRE_PAGE});
 // une séance du programme peut être complétée (durée, RPE) le jour même et jusqu'à 14 jours après (même limite que le serveur)
 function peutFinir(s){var t=key(today()); return !!s&&s.date<=t&&s.date>=key(addDays(today(),-14))}
@@ -742,6 +797,7 @@ function athProgramme(){
   var ouvert=mois.indexOf(cur)>=0?cur:mois[0];
   return '<div class="wrap stack"><h1 class="title">'+(S.invite?'Programme':'Mon programme')+'</h1>'+
    (p.fut.length?'<h3 style="font-size:17px">Prochaine séance</h3>'+progCard(p.fut[0],true,'next'):'<div class="card small muted">Aucune séance programmée pour l\'instant. Ton préparateur l\'ajoutera ici.</div>')+
+   (S.invite?'':sur('Mes routines',routinesProgSection))+
    (mois.length?'<h3 style="font-size:17px;margin-top:8px">Toutes mes séances</h3>'+mois.map(function(m){var l=parMois[m];
      return '<details class="mois" data-id="m-'+m+'"'+(m===ouvert?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700;font-size:16px">'+esc(moisLabel(m))+'</div><div class="tiny muted">'+l.length+' séance'+(l.length>1?'s':'')+(m===moisProch?' + la prochaine, en haut':'')+'</div></div><span class="blue-t chev" aria-hidden="true">▾</span></summary>'+
        '<div class="mois-body">'+l.map(function(s){return progCard(s,false)}).join('')+'</div></details>'}).join(''):'')+
@@ -779,7 +835,7 @@ function athHome(){
   '<div class="row between" style="align-items:center"><h1 class="title">'+(S.invite?'Suivi de ':'Bonjour ')+esc(S.profile.prenom)+'</h1><div class="avatar blue" aria-hidden="true">'+esc(initials(S.profile.prenom))+'</div></div></div>'+
   (STYLE==='anneaux'?sur('Anneaux',function(){return anneauxCard(m)}):'')+
   (S.invite?'<div class="card small" style="border:1px solid var(--accent)"><b>Accès en lecture seule.</b> Tu vois le programme, la planification, la charge d\'entraînement et les objectifs de '+esc(S.profile.prenom)+'. Les questionnaires de bien-être et les données de santé ne sont pas affichés ici.</div>':homeWellness(ws))+
-  sur('Fin de séance',homeFinSeance)+sur('Échéances',homeEcheances)+sur('Reprise',homeReprise)+sur('Retour du préparateur',homeRetour)+sur('Bilan du mois',homeMensuel)+sur('Objectifs',homeObjectifs)+
+  sur('Fin de séance',homeFinSeance)+sur('Ma journée',homeRoutines)+sur('Échéances',homeEcheances)+sur('Reprise',homeReprise)+sur('Retour du préparateur',homeRetour)+sur('Bilan du mois',homeMensuel)+sur('Objectifs',homeObjectifs)+
   '<div class="card stack" style="gap:14px"><div class="row between"><h3 style="font-size:17px">Ma semaine</h3><span class="small muted">'+nb+' séance'+(nb>1?'s':'')+'</span></div>'+
   '<div class="row" style="gap:6px;align-items:baseline"><span class="big blue-t">'+fmtN(m.c7)+'</span><span class="small muted">UA sur 7 jours</span></div>'+
   bars(m.d7,52,function(x){return DL[x.d.getDay()]},function(){return ''})+'</div>'+
@@ -1271,7 +1327,7 @@ function detail(r){
   return '<div class="sect"><div class="row between"><h2 style="margin:0">'+esc(r.name)+'</h2><button class="btn ghost blue" data-act="sel" data-v="">Fermer</button></div>'+
   (outilDe(r.id,'forme')==='off'?'':sur('État de forme',function(){return formeCard(r)}))+
   sur('Outils actifs',function(){return actifsCard(r)})+
-  sur('Séances',function(){return seancesProgCard(r)})+
+  sur('Séances',function(){return seancesProgCard(r)})+sur('Routines',function(){return routinesCoachCard(r)})+
   '<div class="two" style="margin-top:12px"><div class="card stack" style="gap:12px"><h3 style="font-size:16px">Charge hebdomadaire</h3>'+bars(wk,110,function(x){return fmtDate(x.start).slice(0,5)},function(x){return x.cur?'':'past'},null,'sem')+
   '<div class="small muted">EWMA aiguë '+fmtN(m.acute)+' · chronique '+fmtN(m.chronic)+(outilDe(r.id,'monotonie')==='off'?'':' · monotonie '+(m.mono==null?'–':m.mono.toFixed(2)))+'</div></div>'+
   '<div class="card stack" style="gap:10px"><h3 style="font-size:16px">Dernières séances</h3>'+(recent.length?recent.map(function(s){return '<div class="row between small"><span>'+esc(fmtDate(parseKey(s.date)))+' · '+esc(s.intitule||s.type)+'</span><b class="blue-t">'+fmtN(load(s))+'</b></div>'}).join(''):'<span class="small muted">Aucune séance.</span>')+
@@ -1311,7 +1367,7 @@ S.progCoach={}; S.progVue={}; S.progPlus={};
 function chargerProgCoach(id){
   if(!id||(S.progCoach[id]&&S.progCoach[id].etat!=='erreur'))return;
   S.progCoach[id]={etat:'charge'};
-  call('getProgrammeAthlete',[PARAMS.c,id]).then(function(d){S.progCoach[id]={etat:'ok',l:(d&&d.programme)||[]}; if(S.selected===id)render()})
+  call('getProgrammeAthlete',[PARAMS.c,id]).then(function(d){S.progCoach[id]={etat:'ok',l:(d&&d.programme)||[],routines:(d&&d.routines)||[],faites:(d&&d.routinesFaites)||[]}; if(S.selected===id)render()})
   .catch(function(e){S.progCoach[id]={etat:'erreur',err:errMsg(e)}; if(S.selected===id)render()});
 }
 function seancesProgCard(r){
@@ -1328,7 +1384,8 @@ function seancesProgCard(r){
   var saisies={}; r.se.forEach(function(s){if(s.id&&s.date)(saisies[s.date]=saisies[s.date]||[]).push(s)});
   var extra=function(s){var l=saisies[s.date]||[], h='';
     // durée et RPE écrits dans la séance du Sheet (par toi, ou par l'athlète en fin de séance depuis le 29/11/2026)
-    if(num(s.rpe)!=null)h='<span class="pill s-ok">Faite : '+esc(s.duree)+' min · RPE '+esc(s.rpe)+' · '+fmtN(load(s))+' UA</span>';
+    if(num(s.rpe)!=null&&s.date>kt)h='<span class="pill s-na">Prévu : '+esc(s.duree)+' min · RPE '+esc(s.rpe)+'</span>';
+    else if(num(s.rpe)!=null)h='<span class="pill s-ok">Faite :'+esc(s.duree)+' min · RPE '+esc(s.rpe)+' · '+fmtN(load(s))+' UA</span>';
     else if(l.length)h='<span class="pill s-ok">Saisie : '+l.map(function(x){return esc(x.duree)+' min · RPE '+esc(x.rpe)}).join(' + ')+'</span>';
     else if(s.date<kt)h='<span class="pill s-na">Pas de saisie de l\'athlète</span>';
     else if(s.date===kt)h='<span class="pill s-warn">Aujourd\'hui</span>';
@@ -1571,7 +1628,7 @@ function call(fn,args){
     .then(function(x){fin(); if(!x||!x.ok)throw new Error((x&&x.e)||'Erreur de connexion, réessaie.'); return x.r},function(e){fin(); throw e});
 }
 function errMsg(e){return (e&&e.message)?String(e.message).replace(/^Exception: /,''):'Erreur de connexion, réessaie.'}
-function setAth(d){try{var r=JSON.parse(localStorage.getItem('suivi_data')||'null'); if(r&&r.role!=='coach'&&r.data!==d){r.data=d; garder(r)}}catch(e){} S.profile=d.profile; S.mySeances=d.seances; S.myWellness=d.wellness; S.programme=d.programme||[]; S.outils=d.outils||OUTIL_DEF; S.reglages=d.reglages||{}; S.plus=d.plus||{}; S.invite=!!d.invite; if(S.invite)S.progTab='charge'; S.saison=d.saison||null; S.regleW=d.regleWellness||{limite:11,correction:15}}
+function setAth(d){try{var r=JSON.parse(localStorage.getItem('suivi_data')||'null'); if(r&&r.role!=='coach'&&r.data!==d){r.data=d; garder(r)}}catch(e){} S.profile=d.profile; S.mySeances=d.seances; S.myWellness=d.wellness; S.programme=d.programme||[]; S.outils=d.outils||OUTIL_DEF; S.reglages=d.reglages||{}; S.plus=d.plus||{}; S.invite=!!d.invite; if(S.invite)S.progTab='charge'; S.saison=d.saison||null; S.regleW=d.regleWellness||{limite:11,correction:15}; S.routines=d.routines||[]; S.routinesFaites=d.routinesFaites||[]}
 function hhmm(d){return pad(d.getHours())+':'+pad(d.getMinutes())}
 // état du wellness du jour : ouvert (à remplir), corr (envoyé, correction encore possible), lock (verrouillé), ferme (pas rempli et heure limite passée)
 function wEtat(){
@@ -1616,14 +1673,20 @@ app.addEventListener('click',function(e){
   else if(a==='refresh'){loadCoach().then(function(ok){if(ok)toast('Données actualisées')})}
   else if(a==='saveSeance')saveSeance();
   else if(a==='finProg'){var sp=SEANCES_PROG[v]; if(sp)finirProg(sp)}
-  else if(a==='pdfSeance'){var sq=SEANCES_PROG[v]; if(sq){var quiP=S.mode==='coach'?(((S.roster&&S.roster.athletes)||[]).filter(function(x){return x.id===S.selected})[0]||{}).prenom:(S.profile&&S.profile.prenom); imprimerSeance(sq,quiP||'')}}
+  else if(a==='pdfSeance'){var sq=SEANCES_PROG[v]; if(sq){var coachP=S.mode==='coach', quiP=coachP?(((S.roster&&S.roster.athletes)||[]).filter(function(x){return x.id===S.selected})[0]||{}).prenom:(S.profile&&S.profile.prenom), pc=coachP?S.progCoach[S.selected]:null;
+    imprimerSeance(seanceAvecRoutines(sq,coachP?((pc&&pc.routines)||[]).filter(function(x){return x.statut==='Active'}):S.routines,coachP?(pc&&pc.l):S.programme),quiP||'')}}
+  else if(a==='pdfRoutine'){var rp=routineParNom(v); if(rp)imprimerSeance({date:key(today()),titre:'Routine : '+rp.nom,duree:rp.duree,blocs:rp.blocs},(S.profile&&S.profile.prenom)||'')}
+  else if(a==='rtVoir'){S.rtOuverte=v; S.tab='prog'; render(); var el=document.getElementById('rt-'+String(v).replace(/[^\w-]/g,'_')); if(el)el.scrollIntoView({block:'start'})}
+  else if(a==='rtFait'){var rf=routineParNom(v), kf=key(today()); if(!rf)return; if(routineFaite(rf.nom,kf))saveRoutineCall({date:kf,nom:rf.nom,fait:false}); else if(rf.charge){S.rtForm={nom:rf.nom,duree:rf.duree||'',rpe:null}; render(); var di=document.getElementById('rt-dur'); if(di)di.focus()} else saveRoutineCall({date:kf,nom:rf.nom,fait:true})}
+  else if(a==='rtSave'){var du=num((document.getElementById('rt-dur')||{}).value), rr=num((document.getElementById('rt-rpe')||{}).value); if(du==null||du<=0||du>600){toast('Indique une durée entre 1 et 600 minutes.');return} if(rr==null){toast('Choisis ton RPE (0 à 10).');return} saveRoutineCall({date:key(today()),nom:v,fait:true,duree:du,rpe:rr})}
+  else if(a==='rtAnnuler'){S.rtForm=null; render()}
   else if(a==='choixProg'){var sc2=CAND_PROG[+v]; if(sc2)finirProg(sc2)}
   else if(a==='choixAutre'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:'',choix:true}; render()}
   else if(a==='choixChanger'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''}; render(); window.scrollTo(0,0)}
   else if(a==='login'){var v=(document.getElementById('lg-code')||{}).value||''; v=v.trim(); if(!v){toast('Entre ton code.');return} doLogin(v,false)}
   else if(a==='logout'){store('suivi_code',null); try{localStorage.removeItem('suivi_data'); localStorage.removeItem('suivi_copies')}catch(e){}
     PARAMS={}; S.profile=null; S.mySeances=[]; S.myWellness=[]; S.programme=[]; S.roster=null; S.chrono=null; S.tab='home'; S.error=null; S.busy=false; S.mode='login';
-    S.plus={}; S.invite=false; S.selected=null; S.retourEdit=null; S.lg=''; S.wform={}; S.mform={}; S.cform={}; S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''};   // rien ne reste de la personne précédente
+    S.plus={}; S.invite=false; S.selected=null; S.routines=[]; S.routinesFaites=[]; S.rtForm=null; S.rtOuverte=null; S.retourEdit=null; S.lg=''; S.wform={}; S.mform={}; S.cform={}; S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''};   // rien ne reste de la personne précédente
     window.scrollTo(0,0); render(); toast('Déconnecté')}
   else if(a==='saveW')saveW();
   else if(a==='zoom')zoomPhoto(v);
@@ -1655,6 +1718,8 @@ app.addEventListener('input',function(e){var t=e.target;
   else if(t.id==='rt-texte'){if(S.retourEdit)S.retourEdit.texte=t.value}
   else if(t.id==='lg-code')S.lg=t.value;
   else if(t.id==='w-dur')S.wform.duree=t.value===''?null:num(t.value);
+  else if(t.id==='rt-dur'){if(S.rtForm)S.rtForm.duree=t.value}
+  else if(t.id==='rt-rpe'){if(S.rtForm)S.rtForm.rpe=t.value===''?null:+t.value}
 });
 function saveSeance(){
   var f=S.form, d=num(f.duree); if(d==null||d<=0||d>600){toast('Indique une durée entre 1 et 600 minutes.');return}

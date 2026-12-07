@@ -491,7 +491,7 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='07/12 · routines';
+var VERSION='07/12 · routines visibles';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='07/12 · routines';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -725,7 +725,15 @@ function joursTxt(r){var j=r.jours==='tous'?'Tous les jours':r.jours==='seance'?
   return j+((r.rythme||1)>1?' · 1 semaine sur '+r.rythme:'')+(r.moment?' · '+String(r.moment).toLowerCase():'')}
 function routineParNom(nom){var n=String(nom).toLowerCase(); return (S.routines||[]).filter(function(r){return r.nom.toLowerCase()===n})[0]||null}
 // Accueil : la journée dans l'ordre (routines du matin et d'avant, la séance du jour, puis les routines d'après et du soir)
-function homeRoutines(){if(S.invite)return ''; var k=key(today()), l=routinesLe(k); if(!l.length)return '';
+// prochain jour prévu d'une routine (aujourd'hui compris), cherché sur 70 jours ; null si aucun
+function prochaineRoutine(r){for(var i=0;i<70;i++){var k=key(addDays(today(),i)); if(routineLe(r,k))return k} return null}
+function quandRoutine(k){if(k===key(today()))return 'aujourd\'hui'; if(k===key(addDays(today(),1)))return 'demain'; return fmtLong(parseKey(k)).toLowerCase()}
+// 07/12/2026 (demandé) : les routines restent visibles sur l'Accueil les autres jours, avec leur prochain jour prévu
+function autresRoutinesHtml(l){return l.map(function(r){var p=prochaineRoutine(r);
+  return '<div class="row" style="gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0"><b>'+esc(r.nom)+'</b><div class="tiny muted">'+esc([r.type,p?'prochaine : '+quandRoutine(p)+(r.moment?', '+String(r.moment).toLowerCase():''):joursTxt(r)].filter(function(x){return x}).join(' · '))+'</div></div>'+
+   '<button class="btn ghost" data-act="rtVoir" data-v="'+esc(r.nom)+'" style="padding:5px 10px;font-size:12px">Voir</button></div>'}).join('')}
+function homeRoutines(){if(S.invite)return ''; var k=key(today()), l=routinesLe(k), autres=trierRoutines((S.routines||[]).filter(function(r){return l.indexOf(r)<0}));
+  if(!l.length)return autres.length?'<div class="card stack" style="gap:10px"><div class="row between" style="flex-wrap:wrap;gap:6px"><h3 style="font-size:17px">Mes routines</h3><span class="pill s-na">Rien aujourd\'hui</span></div>'+autresRoutinesHtml(autres)+'</div>':'';
   var seance=(S.programme||[]).filter(function(s){return s.date===k})[0], items=[], placee=false;
   l.forEach(function(r){if(seance&&!placee&&momentRang(r)>=3){items.push({s:seance}); placee=true} items.push({r:r})}); if(seance&&!placee)items.push({s:seance});
   var n=0, nb=l.filter(function(r){return routineFaite(r.nom,k)}).length;
@@ -739,7 +747,8 @@ function homeRoutines(){if(S.invite)return ''; var k=key(today()), l=routinesLe(
        '<button class="btn '+(f?'primary':'ghost')+'" data-act="rtFait" data-v="'+esc(r.nom)+'" style="padding:5px 10px;font-size:12px"'+(S.busy?' disabled':'')+' aria-pressed="'+(!!f)+'">'+(f?'✓ Fait':'Fait ?')+'</button></div>'+
        (form?'<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap"><div><label class="lab" for="rt-dur">Durée (min)</label><input id="rt-dur" type="number" inputmode="numeric" min="1" max="600" class="field" style="width:110px" value="'+esc(S.rtForm.duree||'')+'"></div>'+
          '<div><label class="lab" for="rt-rpe">RPE</label><select id="rt-rpe" class="field" style="width:120px"><option value=""'+(S.rtForm.rpe==null?' selected':'')+'>Choisir</option>'+RPE_LAB.map(function(lb,i){return '<option value="'+i+'"'+(S.rtForm.rpe===i?' selected':'')+'>'+i+' · '+esc(lb)+'</option>'}).join('')+'</select></div>'+
-         '<button class="btn primary" data-act="rtSave" data-v="'+esc(r.nom)+'"'+(S.busy?' disabled':'')+'>Enregistrer</button><button class="btn ghost" data-act="rtAnnuler">Annuler</button></div>':'')+'</div>'}).join('')+'</div>'}
+         '<button class="btn primary" data-act="rtSave" data-v="'+esc(r.nom)+'"'+(S.busy?' disabled':'')+'>Enregistrer</button><button class="btn ghost" data-act="rtAnnuler">Annuler</button></div>':'')+'</div>'}).join('')+
+   (autres.length?'<div class="tiny muted" style="margin-top:4px;font-weight:600">Mes autres routines</div>'+autresRoutinesHtml(autres):'')+'</div>'}
 // Programme : « Mes routines », chacune avec son contenu, ses jours et sa fiche PDF
 function routinesProgSection(){var l=trierRoutines(S.routines||[]); if(!l.length)return ''; var k=key(today());
   return '<h3 style="font-size:17px;margin-top:8px">Mes routines</h3>'+l.map(function(r){var auj=routineLe(r,k), f=auj&&routineFaite(r.nom,k);

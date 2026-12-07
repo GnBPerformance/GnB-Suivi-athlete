@@ -331,11 +331,22 @@ th{color:var(--accent)}
 .fin-prog{padding:12px 0 4px}
 /* ---------- fiche séance en PDF (07/12/2026, modèle « A + C » choisi par lui : échauffement / retour au calme en tableau, corps de séance en cartes).
    Construite hors écran dans #impression, puis « Imprimer → Enregistrer en PDF ». Une page si possible (réduction jusqu'à 30 %), sinon plusieurs, sans couper une carte. */
-#impression{position:absolute; left:-10000px; top:0; width:794px; background:#FFFFFF; color:#111113}
-#impression .fiche{width:794px; background:#FFFFFF; color:#111113; font-family:'IBM Plex Sans',Arial,sans-serif; font-size:12px; line-height:1.3}
+#impression{position:absolute; left:-10000px; top:0; width:210mm; background:#FFFFFF; color:#111113}
+/* 07/12 soir : plus de réduction par « zoom » (à l'impression, la colonne de droite sortait de la page : cartes de droite plus étroites, QR coupés).
+   La fiche garde la largeur exacte d'une page A4 ; pour tenir sur une page, elle passe par des tailles plus compactes (c1 à c3). */
+#impression .fiche{--ph:96px; --qr:76px; --fs:12px; --gap:10px; --pht:52px; width:210mm; background:#FFFFFF; color:#111113; font-family:'IBM Plex Sans',Arial,sans-serif; font-size:var(--fs); line-height:1.3}
+#impression .fiche.c1{--ph:80px; --qr:68px; --fs:11.5px; --gap:8px; --pht:46px}
+#impression .fiche.c2{--ph:66px; --qr:60px; --fs:11px; --gap:7px; --pht:40px}
+#impression .fiche.c3{--ph:54px; --qr:54px; --fs:10.5px; --gap:6px; --pht:34px}
+#impression .fiche.c2 .fi-tete,#impression .fiche.c3 .fi-tete{padding:9px 28px} #impression .fiche.c2 .fi-tete img,#impression .fiche.c3 .fi-tete img{height:58px; width:104px}
+#impression .fiche.c2 .fi-date,#impression .fiche.c3 .fi-date{font-size:26px} #impression .fiche.c3 .fi-corps{padding-top:10px}
+#impression .fiche.c3 .fi-cb{padding:6px 9px 8px; gap:5px} #impression .fiche.c3 .fi-tr{padding:3px 0}
 @media print{
-  @page{size:A4; margin:0}
+  /* page 1 : bandeau noir jusqu'en haut ; pages suivantes : une marge en haut, pour ne pas commencer collé au bord */
+  @page{size:A4; margin:10mm 0}
+  @page :first{margin:0 0 10mm}
   html,body{background:#FFFFFF!important}
+  :root,html{color-scheme:light!important}   /* sinon le thème sombre peint en noir les marges de la page (bande noire en bas) */
   body>*:not(#impression){display:none!important}
   body::before{display:none!important}
   #impression{position:static; left:0}
@@ -349,29 +360,34 @@ th{color:var(--accent)}
 .fi-info{display:flex; flex-direction:column; gap:6px; font-size:12px; text-align:right; flex:none} .fi-info span{color:#A1A1AA} .fi-info b{font-size:14px}
 .fi-barre{height:5px; background:#E1161E}
 .fi-corps{padding:14px 28px 4px}
-.fi-sec{margin-bottom:12px}
+.fi-sec{margin-bottom:calc(var(--gap) + 2px)}
 .fi-h2{margin:0 0 8px; display:flex; align-items:center; gap:8px; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:19px; letter-spacing:1px; color:#111113; break-after:avoid}
 .fi-h2 i{display:inline-block; width:5px; height:16px; background:#E1161E; transform:skewX(-20deg)}
 .fi-h2 span{font-family:'IBM Plex Sans',Arial,sans-serif; font-weight:500; font-size:12px; color:#5B5B63; letter-spacing:0}
 .fi-tr{display:grid; grid-template-columns:24px 96px minmax(0,1fr) 46px 110px 48px 26px; column-gap:10px; align-items:center; padding:5px 0; border-bottom:1px solid #E4E4E7; break-inside:avoid}
 .fi-th{border-bottom:2px solid #0A0A0B; padding-top:0; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.5px; color:#3F3F46; text-transform:uppercase}
 .fi-n{font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:15px; color:#A51C24}
-.fi-tr img{width:96px; height:52px; object-fit:contain; background:#FFFFFF}
-.fi-nom{font-weight:600; font-size:12.5px} .fi-cons{color:#52525B; font-size:11px}
+.fi-tr img{width:96px; height:var(--pht); object-fit:contain; background:#FFFFFF}
+.fi-nom{font-weight:600; font-size:1.04em} .fi-cons{color:#52525B; font-size:.92em}
 .fi-box{width:13px; height:13px; border:1.5px solid #3F3F46; border-radius:2px}
-.fi-cartes{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+.fi-cartes{display:block}
+/* cartes rangées deux par deux : chaque rangée est un bloc qui ne se coupe jamais entre deux pages ; les deux cartes ont la même largeur et la même hauteur */
+.fi-rang{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); margin-bottom:var(--gap); break-inside:avoid; page-break-inside:avoid}
 .fi-carte{border:1px solid #DCDCE0; border-radius:8px; overflow:hidden; display:flex; flex-direction:column; break-inside:avoid}
 .fi-ct{background:#0A0A0B; color:#FFFFFF; display:flex; align-items:center; gap:8px; padding:6px 10px}
 .fi-num{background:#E1161E; font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:14px; padding:0 7px; transform:skewX(-12deg)}
 .fi-cnom{flex:1; min-width:0; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:16.5px; letter-spacing:.3px}
 .fi-fait{display:flex; align-items:center; gap:5px; font-size:11px; color:#D4D4D8} .fi-fait i{width:12px; height:12px; border:1.5px solid #FFFFFF; border-radius:2px}
 .fi-cb{padding:8px 10px 10px; display:flex; flex-direction:column; gap:7px}
-.fi-chips{display:flex; flex-wrap:wrap; gap:5px} .fi-chips span{background:#EFEFF1; border-radius:4px; padding:2px 7px; font-size:11px; font-weight:600}
+.fi-chips{display:flex; flex-wrap:wrap; gap:5px} .fi-chips span{background:#EFEFF1; border-radius:4px; padding:2px 7px; font-size:.92em; font-weight:600}
 .fi-row{display:flex; gap:8px; align-items:center}
 /* photos larges (deux positions et une flèche) : sur toute la largeur de la carte, QR à côté, consigne dessous (07/12, « la photo risque d'être un peu petite ») */
-.fi-photo{flex:1; min-width:0; height:96px; object-fit:contain; border-radius:6px; background:#FFFFFF}
-.fi-txt{font-size:11.5px; color:#27272A} .fi-txt b{color:#A51C24; font-size:10px; letter-spacing:1px}
-.fi-qr{width:74px; flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9.5px; font-weight:700; color:#A51C24; text-align:center}
+.fi-photo{flex:1; min-width:0; height:var(--ph); object-fit:contain; border-radius:6px; background:#FFFFFF}
+.fi-txt{font-size:.96em; color:#27272A} .fi-txt b{color:#A51C24; font-size:10px; letter-spacing:1px}
+.fi-qr svg{width:var(--qr); height:var(--qr)}
+.fi-qrv{width:var(--qr); height:var(--qr); box-sizing:border-box; border:1.5px dashed #C4C4CC; border-radius:6px; display:flex; align-items:center; justify-content:center; padding:4px; font-size:9px; font-weight:600; color:#8A8A93; text-align:center; line-height:1.2}
+.fi-tr .fi-qrv{--qr:40px; font-size:8px}
+.fi-qr{width:var(--qr); flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9.5px; font-weight:700; color:#A51C24; text-align:center}
 .fi-pied{padding:2px 28px 16px; break-inside:avoid}
 .fi-cases{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px} .fi-cases div{border:1.5px solid #0A0A0B; border-radius:6px; padding:7px 10px}
 .fi-mention{display:flex; justify-content:space-between; gap:10px; font-size:10px; color:#5B5B63; margin-top:8px}
@@ -491,9 +507,9 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='07/12 · routines RPE';
+var VERSION='07/12 · fiche 2';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='07/12 · routines RPE';
+var SCRIPT_MIN='07/12 · fiche 2';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -672,7 +688,8 @@ function chipsEx(e){var c=[]; if(e.series)c.push(e.series+(/^\d+$/.test(e.series
   if(e.repos)c.push('Repos '+e.repos); if(e.rpe)c.push('RPE '+e.rpe); if(e.methode&&!/^classique$/i.test(e.methode))c.push(e.methode); return c}
 function ficheSeanceHtml(s,qui,avecQR){
   var d=parseKey(s.date), blocs=(s.blocs||[]).filter(function(b){return b.exos&&b.exos.length}), fait=num(s.rpe)!=null;
-  var vid=function(e,t){return /^https:\/\//.test(e.video||'')?(avecQR?qrSvg(e.video,t):'<span class="fi-cons">Vidéo : dans l\'app</span>'):''};
+  // chaque exercice a sa case vidéo, de la même taille : QR code s'il a une vidéo, sinon case en pointillés (les cartes restent identiques)
+  var vid=function(e,t){return /^https?:\/\//.test(e.video||'')?(avecQR?qrSvg(e.video,t)||'<span class="fi-qrv">Vidéo dans l\'app</span>':'<span class="fi-qrv">Vidéo dans l\'app</span>'):'<span class="fi-qrv">Pas de vidéo</span>'};
   var img=function(e,cls){return /^https?:\/\//.test(e.photo||'')?'<img class="'+cls+'" src="'+esc(taillePhoto(e.photo,480))+'" alt="" referrerpolicy="no-referrer">':''};
   var phases=blocs.map(function(b){return phase(b.titre).l}).filter(function(x,i,a){return a.indexOf(x)===i});
   var secs=blocs.map(function(b){var f=phase(b.titre), t=b.titre&&b.titre!=='Programme'?b.titre:f.l;
@@ -681,23 +698,28 @@ function ficheSeanceHtml(s,qui,avecQR){
       b.exos.map(function(e,i){var cons=[e.consigne,e.general&&e.general.trim()!==String(e.consigne||'').trim()?e.general:''].filter(function(x){return x}).join(' · ');
         return '<div class="fi-tr"><span class="fi-n">'+(i+1)+'</span><span>'+img(e,'')+'</span><div><span class="fi-nom">'+(e.methode&&!/^classique$/i.test(e.methode)?esc(e.methode)+' · ':'')+esc(e.nom)+'</span>'+(cons?' <span class="fi-cons">· '+esc(cons)+'</span>':'')+'</div>'+
           '<span>'+esc(e.series||'')+'</span><span style="font-weight:600">'+esc(doseTxt(e))+(e.rpe?' · RPE '+esc(e.rpe):'')+'</span><span>'+vid(e,46)+'</span><span class="fi-box"></span></div>'}).join('')+'</section>';
-    return '<section class="fi-sec">'+h+'<div class="fi-cartes">'+b.exos.map(function(e,i){var q=vid(e,76), ph=img(e,'fi-photo'), cons=e.consigne||e.general?'<div class="fi-txt"><b>À RETENIR </b>'+esc(e.consigne||'')+(e.general&&e.general.trim()!==String(e.consigne||'').trim()?(e.consigne?' · ':'')+esc(e.general):'')+'</div>':'';
+    var cartes=b.exos.map(function(e,i){var aV=/^https?:\/\//.test(e.video||''), q=vid(e,76), ph=img(e,'fi-photo'), cons=e.consigne||e.general?'<div class="fi-txt"><b>À RETENIR </b>'+esc(e.consigne||'')+(e.general&&e.general.trim()!==String(e.consigne||'').trim()?(e.consigne?' · ':'')+esc(e.general):'')+'</div>':'';
       return '<article class="fi-carte"><div class="fi-ct"><span class="fi-num">'+(i+1)+'</span><span class="fi-cnom">'+esc(e.nom)+'</span><span class="fi-fait"><i></i>Fait</span></div><div class="fi-cb">'+
         '<div class="fi-chips">'+chipsEx(e).map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div>'+
-        (ph||q?'<div class="fi-row">'+(ph||'<span style="flex:1"></span>')+(q?'<div class="fi-qr">'+q+'<span>'+(avecQR?'Scanne la vidéo':'')+'</span></div>':'')+'</div>':'')+cons+'</div></article>'}).join('')+'</div></section>'});
+        // avec photo : photo sur la largeur, QR à côté, consigne dessous ; sans photo : consigne à côté du QR (carte plus courte)
+        (ph?'<div class="fi-row">'+ph+'<div class="fi-qr">'+q+'<span>'+(avecQR&&aV?'Scanne la vidéo':'')+'</span></div></div>'+cons
+           :'<div class="fi-row" style="align-items:flex-start"><div style="flex:1;min-width:0">'+cons+'</div><div class="fi-qr">'+q+'<span>'+(avecQR&&aV?'Scanne la vidéo':'')+'</span></div></div>')+'</div></article>'});
+    // deux cartes par rangée ; une rangée n'est jamais coupée entre deux pages (07/12 soir : la carte 7 d'Enzo était coupée en deux)
+    var rangs=[]; for(var ri=0;ri<cartes.length;ri+=2)rangs.push('<div class="fi-rang">'+cartes[ri]+(cartes[ri+1]||'')+'</div>');
+    return '<section class="fi-sec">'+h+'<div class="fi-cartes">'+rangs.join('')+'</div></section>'});
   return '<header class="fi-tete"><img src="'+esc(LOGO_URL)+'" alt="GnB Performance"><div style="flex:1;min-width:0"><div class="fi-k">SÉANCE DU</div><div class="fi-date">'+esc(fmtLong(d).toUpperCase())+'</div>'+
     '<div class="fi-sous">'+esc([s.titre||'Prépa physique'].concat(phases).join(' · '))+'</div></div>'+
     '<div class="fi-info">'+(qui?'<div><span>Athlète</span> <b>'+esc(qui)+'</b></div>':'')+(s.duree&&!fait?'<div><span>Durée prévue</span> <b>'+esc(s.duree)+' min</b></div>':'')+(fait?'<div><span>Faite</span> <b>'+esc(s.duree)+' min · RPE '+esc(s.rpe)+'</b></div>':'')+'</div></header><div class="fi-barre"></div>'+
     '<div class="fi-corps">'+(secs.join('')||'<p>Pas de détail d\'exercices pour cette séance.</p>')+'</div>'+
     '<footer class="fi-pied"><div class="fi-cases"><div><b>Durée réelle</b> '+(fait?esc(s.duree)+' min':'........ min')+'</div><div><b>RPE séance</b> '+(fait?esc(s.rpe)+' / 10':'........ / 10')+'</div><div><b>Douleur / ressenti</b> ..............</div></div>'+
     '<div class="fi-mention"><span>GnB Performance · fiche générée depuis l\'app le '+esc(fmtDate(today()))+'</span><span>Durée et RPE à saisir aussi dans l\'app après la séance</span></div></footer>'}
-// une seule page A4 (1123 px à l'écran) si la fiche dépasse de 30 % au plus ; au-delà, plusieurs pages
-var PAGE_A4=1115;
-// réduction : la fiche est élargie d'autant (794 / z) pour remplir toujours la largeur de la page, puis on vérifie qu'elle tient
-function ajusterFiche(f){f.style.zoom=''; f.style.width='794px'; var h=f.scrollHeight; if(h<=PAGE_A4)return 1;
-  if(h<=PAGE_A4*1.3){var z=PAGE_A4/h; for(var k=0;k<4;k++){f.style.width=Math.round(794/z)+'px'; var h2=f.scrollHeight; if(h2*z<=PAGE_A4)break; z=PAGE_A4/h2}
-    f.style.zoom=String(Math.floor(z*1000)/1000); return 1}
-  return Math.ceil(h/PAGE_A4)}
+// hauteur utile de la 1re page : A4 (297 mm = 1123 px) moins la marge du bas (10 mm), avec un peu de jeu
+var PAGE_A4=1075;
+// une page si possible : tailles de plus en plus compactes (photos, QR, texte), mesurées à la vraie largeur de la page.
+// Pas de « zoom » : ce qui est mesuré est exactement ce qui est imprimé. Trop long même compact : plusieurs pages en taille normale.
+function ajusterFiche(f){var niv=['','c1','c2','c3'];
+  for(var i=0;i<niv.length;i++){f.className='fiche'+(niv[i]?' '+niv[i]:''); if(f.scrollHeight<=PAGE_A4)return 1}
+  f.className='fiche'; return Math.ceil(f.scrollHeight/PAGE_A4)}
 function imprimerSeance(s,qui){
   if(S.pdfBusy)return; S.pdfBusy=true; toast('Préparation de la fiche…');
   chargerQR().then(function(okQR){

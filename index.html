@@ -491,9 +491,9 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='07/12 · routines visibles';
+var VERSION='07/12 · routines RPE';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='07/12 · routines';
+var SCRIPT_MIN='07/12 · routines RPE';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -505,6 +505,13 @@ document.documentElement.setAttribute('data-theme',THEME);
 var PARAMS=(function(){try{return JSON.parse(document.getElementById('params').textContent||'{}')}catch(e){return {}}})();
 // lien personnel « ?a=…&k=… » (colonne Lien app) : le code est lu dans l'adresse puis effacé de la barre
 var CODE_LIEN=(function(){try{var q=new URLSearchParams(location.search); var c=(q.get('c')||q.get('k')||'').trim(); if(c&&history.replaceState)history.replaceState(null,'',location.pathname+location.hash); return c}catch(e){return ''}})();
+// 07/12/2026 (demandé : « ne plus demander le code une fois l'app sur l'écran d'accueil ») : sur iPhone, l'app ajoutée à l'écran d'accueil
+// ne partage pas la mémoire de Safari (code oublié). On ne donne donc pas le manifeste à Safari (il installe alors l'adresse de la page)
+// et, une fois connecté dans Safari, l'adresse porte « #k=code » : l'app installée s'ouvre avec, lit le code puis l'efface de la barre.
+// Android / ordinateur : la mémoire est partagée avec le navigateur, rien à faire.
+var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var CODE_ADRESSE=(function(){try{var m=/(?:^#|&)k=([A-Za-z0-9-]{1,40})/.exec(location.hash||''); if(m&&history.replaceState)history.replaceState(null,'',location.pathname+location.search); return m?m[1]:''}catch(e){return ''}})();
+function codeDansAdresse(code){try{if(CHEZ_GOOGLE||!IOS||estInstallee()||!history.replaceState)return; history.replaceState(null,'',location.pathname+location.search+(code?'#k='+code:''))}catch(e){}}
 // adresse du script Google (/exec) : l'app hébergée sur GitHub Pages l'appelle par Internet pour lire et écrire le Sheet
 var API_URL='https://script.google.com/macros/s/AKfycbzR8cWBIn5BCHMCEqDE0JDQyL_Ey3k1EHJIznIHYC6NzOUQHnQvBo7R6wKghTwFsUpLKw/exec';
 var CHEZ_GOOGLE=!!(window.google&&google.script&&google.script.run);
@@ -512,8 +519,9 @@ var CHEZ_GOOGLE=!!(window.google&&google.script&&google.script.run);
 if(CHEZ_GOOGLE)document.documentElement.style.setProperty('--logo','url("https://gnbperformance.github.io/GnB-Suivi-athlete/logo.webp")');
 // hors Google : app installable (manifeste, icône) et gardée sur le téléphone (service worker) pour s'ouvrir tout de suite
 if(!CHEZ_GOOGLE){
-  [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-192.png'],['icon','icon-192.png']].forEach(function(x){var l=document.createElement('link'); l.rel=x[0]; l.href=x[1]; document.head.appendChild(l)});
-  var mt=document.createElement('meta'); mt.name='theme-color'; mt.content='#0A0A0B'; document.head.appendChild(mt);
+  // iPhone : pas de manifeste (Safari installerait « ./ » sans le code) ; plein écran par les balises Apple
+  (IOS?[]:[['manifest','manifest.webmanifest']]).concat([['apple-touch-icon','icon-192.png'],['icon','icon-192.png']]).forEach(function(x){var l=document.createElement('link'); l.rel=x[0]; l.href=x[1]; document.head.appendChild(l)});
+  [['theme-color','#0A0A0B'],['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style','black'],['apple-mobile-web-app-title','GnB']].forEach(function(x){var mt=document.createElement('meta'); mt.name=x[0]; mt.content=x[1]; document.head.appendChild(mt)});
   if('serviceWorker' in navigator){
     // nouvelle version de la mémoire du téléphone (sw.js) installée pendant l'ouverture : on recharge une fois, pour afficher tout de suite la version à jour
     var avaitUnSW=!!navigator.serviceWorker.controller, recharge=false;
@@ -745,6 +753,7 @@ function homeRoutines(){if(S.invite)return ''; var k=key(today()), l=routinesLe(
        '<div style="flex:1;min-width:0"><b>'+esc(r.nom)+'</b><div class="tiny muted">'+esc([r.type,String(r.moment||'').toLowerCase()].filter(function(x){return x}).join(' · '))+(f&&f.duree?' · '+esc(f.duree)+' min · RPE '+esc(f.rpe):'')+'</div></div>'+
        '<button class="btn ghost" data-act="rtVoir" data-v="'+esc(r.nom)+'" style="padding:5px 10px;font-size:12px">Voir</button>'+
        '<button class="btn '+(f?'primary':'ghost')+'" data-act="rtFait" data-v="'+esc(r.nom)+'" style="padding:5px 10px;font-size:12px"'+(S.busy?' disabled':'')+' aria-pressed="'+(!!f)+'">'+(f?'✓ Fait':'Fait ?')+'</button></div>'+
+       (form&&!r.charge?'<div class="tiny muted">Durée et RPE facultatifs : laisse vide et touche « Enregistrer » pour cocher simplement « Fait ».</div>':'')+
        (form?'<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap"><div><label class="lab" for="rt-dur">Durée (min)</label><input id="rt-dur" type="number" inputmode="numeric" min="1" max="600" class="field" style="width:110px" value="'+esc(S.rtForm.duree||'')+'"></div>'+
          '<div><label class="lab" for="rt-rpe">RPE</label><select id="rt-rpe" class="field" style="width:120px"><option value=""'+(S.rtForm.rpe==null?' selected':'')+'>Choisir</option>'+RPE_LAB.map(function(lb,i){return '<option value="'+i+'"'+(S.rtForm.rpe===i?' selected':'')+'>'+i+' · '+esc(lb)+'</option>'}).join('')+'</select></div>'+
          '<button class="btn primary" data-act="rtSave" data-v="'+esc(r.nom)+'"'+(S.busy?' disabled':'')+'>Enregistrer</button><button class="btn ghost" data-act="rtAnnuler">Annuler</button></div>':'')+'</div>'}).join('')+
@@ -1575,7 +1584,7 @@ function doLogin(code,silent){
   if(silent){try{brut=localStorage.getItem('suivi_data'); var r0=brut&&JSON.parse(brut); if(!(r0&&r0.code===code)){r0=copies()[code]||null; brut=r0?JSON.stringify(r0):null} if(r0&&r0.code===code){appliquer(r0); dejaAffiche=true; S.maj=true; render()}}catch(e){brut=null}}
   if(!dejaAffiche){S.busy=true; S.error=null; render()}
   var t0=Date.now();
-  call('login',[code]).then(function(r){S.busy=false; S.maj=false; DERNIERE_SYNC=Date.now(); S.chrono={total:Date.now()-t0, serveur:r.ms||0, page:Math.round(performance.now()), memoire:r.memoire, etapes:r.etapes||null}; store('suivi_code',code); r.code=code; r.t=Date.now();
+  call('login',[code]).then(function(r){S.busy=false; S.maj=false; DERNIERE_SYNC=Date.now(); S.chrono={total:Date.now()-t0, serveur:r.ms||0, page:Math.round(performance.now()), memoire:r.memoire, etapes:r.etapes||null}; store('suivi_code',code); store('suivi_sortie',null); codeDansAdresse(code); r.code=code; r.t=Date.now();
     var neuf=JSON.stringify(r), ancien=null; try{ancien=brut&&JSON.parse(brut)}catch(e3){} if(ancien)ancien.t=r.t; garder(r);
     if(!dejaAffiche||!ancien||neuf!==JSON.stringify(ancien)){appliquer(r); render()} else render()
     if(S.demandeMaj){S.demandeMaj=false; toast('Données à jour')}})
@@ -1583,7 +1592,7 @@ function doLogin(code,silent){
     // blocage temporaire (trop de codes erronés) ou réseau absent : on garde la dernière version affichée, sans déconnecter
     if(dejaAffiche&&!refuse){render(); toast(/Trop de codes/i.test(m)?'Accès momentanément bloqué : affichage de la dernière version':'Pas de connexion : affichage de la dernière version'); return}
     // code refusé par le serveur : on l'oublie. Panne de réseau ou blocage : le code reste en mémoire, prêt pour un nouvel essai
-    if(refuse){store('suivi_code',null); oublierCopie(code); try{localStorage.removeItem('suivi_data')}catch(e2){}} else S.lg=code;
+    if(refuse){store('suivi_code',null); oublierCopie(code); codeDansAdresse(''); if(code===CODE_ADRESSE)store('suivi_sortie','1'); try{localStorage.removeItem('suivi_data')}catch(e2){}} else S.lg=code;
     S.mode='login'; S.error=m; render()});
 }
 // retour dans l'app après une pause (téléphone rallumé, app remise au premier plan) : mise à jour en arrière-plan si la dernière date de plus de 10 min
@@ -1686,14 +1695,17 @@ app.addEventListener('click',function(e){
     imprimerSeance(seanceAvecRoutines(sq,coachP?((pc&&pc.routines)||[]).filter(function(x){return x.statut==='Active'}):S.routines,coachP?(pc&&pc.l):S.programme),quiP||'')}}
   else if(a==='pdfRoutine'){var rp=routineParNom(v); if(rp)imprimerSeance({date:key(today()),titre:'Routine : '+rp.nom,duree:rp.duree,blocs:rp.blocs},(S.profile&&S.profile.prenom)||'')}
   else if(a==='rtVoir'){S.rtOuverte=v; S.tab='prog'; render(); var el=document.getElementById('rt-'+String(v).replace(/[^\w-]/g,'_')); if(el)el.scrollIntoView({block:'start'})}
-  else if(a==='rtFait'){var rf=routineParNom(v), kf=key(today()); if(!rf)return; if(routineFaite(rf.nom,kf))saveRoutineCall({date:kf,nom:rf.nom,fait:false}); else if(rf.charge){S.rtForm={nom:rf.nom,duree:rf.duree||'',rpe:null}; render(); var di=document.getElementById('rt-dur'); if(di)di.focus()} else saveRoutineCall({date:kf,nom:rf.nom,fait:true})}
-  else if(a==='rtSave'){var du=num((document.getElementById('rt-dur')||{}).value), rr=num((document.getElementById('rt-rpe')||{}).value); if(du==null||du<=0||du>600){toast('Indique une durée entre 1 et 600 minutes.');return} if(rr==null){toast('Choisis ton RPE (0 à 10).');return} saveRoutineCall({date:key(today()),nom:v,fait:true,duree:du,rpe:rr})}
+  else if(a==='rtFait'){var rf=routineParNom(v), kf=key(today()); if(!rf)return; if(routineFaite(rf.nom,kf))saveRoutineCall({date:kf,nom:rf.nom,fait:false}); else{S.rtForm={nom:rf.nom,duree:rf.duree||'',rpe:null}; render(); var di=document.getElementById('rt-dur'); if(di)di.focus()}}
+  // 07/12/2026 (demandé) : durée et RPE proposés à chaque fois ; obligatoires seulement si la routine compte dans la charge
+  else if(a==='rtSave'){var rs=routineParNom(v), du=num((document.getElementById('rt-dur')||{}).value), rr=num((document.getElementById('rt-rpe')||{}).value);
+    if(rs&&!rs.charge&&du==null&&rr==null){saveRoutineCall({date:key(today()),nom:v,fait:true}); return}
+    if(du==null||du<=0||du>600){toast('Indique une durée entre 1 et 600 minutes.');return} if(rr==null){toast('Choisis ton RPE (0 à 10).');return} saveRoutineCall({date:key(today()),nom:v,fait:true,duree:du,rpe:rr})}
   else if(a==='rtAnnuler'){S.rtForm=null; render()}
   else if(a==='choixProg'){var sc2=CAND_PROG[+v]; if(sc2)finirProg(sc2)}
   else if(a==='choixAutre'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:'',choix:true}; render()}
   else if(a==='choixChanger'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''}; render(); window.scrollTo(0,0)}
   else if(a==='login'){var v=(document.getElementById('lg-code')||{}).value||''; v=v.trim(); if(!v){toast('Entre ton code.');return} doLogin(v,false)}
-  else if(a==='logout'){store('suivi_code',null); try{localStorage.removeItem('suivi_data'); localStorage.removeItem('suivi_copies')}catch(e){}
+  else if(a==='logout'){store('suivi_code',null); store('suivi_sortie','1'); codeDansAdresse(''); try{localStorage.removeItem('suivi_data'); localStorage.removeItem('suivi_copies')}catch(e){}
     PARAMS={}; S.profile=null; S.mySeances=[]; S.myWellness=[]; S.programme=[]; S.roster=null; S.chrono=null; S.tab='home'; S.error=null; S.busy=false; S.mode='login';
     S.plus={}; S.invite=false; S.selected=null; S.routines=[]; S.routinesFaites=[]; S.rtForm=null; S.rtOuverte=null; S.retourEdit=null; S.lg=''; S.wform={}; S.mform={}; S.cform={}; S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''};   // rien ne reste de la personne précédente
     window.scrollTo(0,0); render(); toast('Déconnecté')}
@@ -1761,7 +1773,7 @@ function saveW(){
 if(CODE_LIEN){doLogin(CODE_LIEN,true)}
 else if(PARAMS.c){loadCoach()}
 else if(PARAMS.a&&PARAMS.k){call('getAthleteData',[PARAMS.a,PARAMS.k]).then(function(d){setAth(d); S.mode='athlete'; render()}).catch(function(e){S.mode='error'; S.error=errMsg(e); render()})}
-else {var sc=stored('suivi_code'); if(sc){doLogin(sc,true)} else {S.mode='login'; render()}}
+else {var sc=stored('suivi_code'); if(sc){doLogin(sc,true)} else if(CODE_ADRESSE&&!stored('suivi_sortie')){doLogin(CODE_ADRESSE,true)} else {S.mode='login'; render()}}
 })();
 </script>
 </body>

@@ -205,6 +205,9 @@
 [data-theme="gnb"] .hero .btn.ghost{background:rgba(10,10,11,.6)}
 /* intertitres des pages (« Prochaine séance », « Toutes mes séances »…) : petit trait rouge incliné devant */
 [data-theme="gnb"] .wrap.stack > h3::before{content:""; display:inline-block; width:4px; height:.85em; margin-right:8px; background:#E1161E; transform:skewX(-20deg); vertical-align:-1px}
+/* bouton « Toutes mes séances » de l'onglet Programme (08/12/2026) */
+.btn.btn-toutes{display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:6px; padding:12px 14px}
+.btn.btn-toutes .tiny{text-transform:none; letter-spacing:0; font-style:normal; font-weight:400}
 /* signature en bas de l'onglet Progrès */
 .signature{display:flex; justify-content:center; padding:18px 0 4px}
 .signature .lg-plein{--s:.2; opacity:.8}   /* l'opacité sur le logo lui-même : sur le cadre, elle isolerait le logo et ferait réapparaître son fond noir */
@@ -507,9 +510,9 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='07/12 · fin de routine';
+var VERSION='08/12 · échauffement seul';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='07/12 · fiche 2';
+var SCRIPT_MIN='08/12 · échauffement seul';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -843,12 +846,22 @@ function athProgramme(){
   mois.forEach(function(m){parMois[m].sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})});
   mois.sort(function(a,b){return a<b?1:-1});
   var ouvert=mois.indexOf(cur)>=0?cur:mois[0];
+  var listeMois=function(m){var l=parMois[m];
+     return '<details class="mois" data-id="m-'+m+'"'+(m===ouvert?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700;font-size:16px">'+esc(moisLabel(m))+'</div><div class="tiny muted">'+l.length+' séance'+(l.length>1?'s':'')+(m===moisProch?' + la prochaine, sur l\'écran Programme':'')+'</div></div><span class="blue-t chev" aria-hidden="true">▾</span></summary>'+
+       '<div class="mois-body">'+l.map(function(s){return progCard(s,false)}).join('')+'</div></details>'};
+  // 08/12/2026 (sa demande : « trop d'informations ») : la liste complète n'est plus sur l'écran Programme,
+  // elle s'ouvre par un bouton sur un écran à part, avec un retour (comme « Toute ma planification »)
+  if(S.toutesSeances&&mois.length){
+    return '<div class="wrap stack"><div class="row" style="gap:10px;align-items:center"><button class="btn ghost" style="width:44px;padding:0;border-radius:22px;flex:none" data-act="toutesSeances" data-v="0" aria-label="Retour">'+I.back+'</button><div><div class="small muted">'+toutes.length+' séance'+(toutes.length>1?'s':'')+' · rangées par mois</div><h1 class="title" style="font-size:24px">Toutes mes séances</h1></div></div>'+
+      mois.map(listeMois).join('')+
+      '<button class="btn ghost" data-act="toutesSeances" data-v="0">Retour à mon programme</button></div>';
+  }
+  var nbFut=p.fut.length>1?p.fut.length-1:0, nbPast=p.past.length;
+  var resume=[nbFut?nbFut+' autre'+(nbFut>1?'s':'')+' à venir':'', nbPast?nbPast+' passée'+(nbPast>1?'s':''):''].filter(function(x){return x}).join(' · ');
   return '<div class="wrap stack"><h1 class="title">'+(S.invite?'Programme':'Mon programme')+'</h1>'+
    (p.fut.length?'<h3 style="font-size:17px">Prochaine séance</h3>'+progCard(p.fut[0],true,'next'):'<div class="card small muted">Aucune séance programmée pour l\'instant. Ton préparateur l\'ajoutera ici.</div>')+
    (S.invite?'':sur('Mes routines',routinesProgSection))+
-   (mois.length?'<h3 style="font-size:17px;margin-top:8px">Toutes mes séances</h3>'+mois.map(function(m){var l=parMois[m];
-     return '<details class="mois" data-id="m-'+m+'"'+(m===ouvert?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700;font-size:16px">'+esc(moisLabel(m))+'</div><div class="tiny muted">'+l.length+' séance'+(l.length>1?'s':'')+(m===moisProch?' + la prochaine, en haut':'')+'</div></div><span class="blue-t chev" aria-hidden="true">▾</span></summary>'+
-       '<div class="mois-body">'+l.map(function(s){return progCard(s,false)}).join('')+'</div></details>'}).join(''):'')+
+   (mois.length?'<button class="btn ghost btn-toutes" data-act="toutesSeances" data-v="1"><span>Toutes mes séances</span>'+(resume?'<span class="tiny muted">'+resume+'</span>':'')+'</button>':'')+
    '<p class="tiny muted">Les vidéos servent à te rappeler les exercices : suis d\'abord les consignes de ton préparateur.</p></div>';
 }
 function myMetrics(){return metrics(S.mySeances,S.myWellness,today())}
@@ -1697,7 +1710,8 @@ app.addEventListener('toggle',function(e){var d=e.target; if(!d||!d.matches)retu
   else if(d.matches('details.prog')&&d.open)remplirSeance(d)},true);
 app.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]'); if(!b)return; var a=b.getAttribute('data-act'), v=b.getAttribute('data-v');
-  if(a==='tab'){S.tab=v; S.planDetail=false; window.scrollTo(0,0); render()}
+  if(a==='tab'){S.tab=v; S.planDetail=false; S.toutesSeances=false; window.scrollTo(0,0); render()}
+  else if(a==='toutesSeances'){S.toutesSeances=v==='1'; render(); window.scrollTo(0,0)}
   else if(a==='actu'){var c0=stored('suivi_code'); if(c0&&!S.maj){S.demandeMaj=true; DERNIERE_SYNC=Date.now(); doLogin(c0,true)}}
   else if(a==='planDetail'){S.planDetail=v==='1'; render(); window.scrollTo(0,0)}
   else if(a==='planAuj'){var pa=document.getElementById('pd-auj'); if(pa)pa.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -1724,7 +1738,7 @@ app.addEventListener('click',function(e){
   else if(a==='pdfSeance'){var sq=SEANCES_PROG[v]; if(sq){var coachP=S.mode==='coach', quiP=coachP?(((S.roster&&S.roster.athletes)||[]).filter(function(x){return x.id===S.selected})[0]||{}).prenom:(S.profile&&S.profile.prenom), pc=coachP?S.progCoach[S.selected]:null;
     imprimerSeance(seanceAvecRoutines(sq,coachP?((pc&&pc.routines)||[]).filter(function(x){return x.statut==='Active'}):S.routines,coachP?(pc&&pc.l):S.programme),quiP||'')}}
   else if(a==='pdfRoutine'){var rp=routineParNom(v); if(rp)imprimerSeance({date:key(today()),titre:'Routine : '+rp.nom,duree:rp.duree,blocs:rp.blocs},(S.profile&&S.profile.prenom)||'')}
-  else if(a==='rtVoir'){S.rtOuverte=v; S.tab='prog'; render(); var el=document.getElementById('rt-'+String(v).replace(/[^\w-]/g,'_')); if(el)el.scrollIntoView({block:'start'})}
+  else if(a==='rtVoir'){S.rtOuverte=v; S.tab='prog'; S.toutesSeances=false; render(); var el=document.getElementById('rt-'+String(v).replace(/[^\w-]/g,'_')); if(el)el.scrollIntoView({block:'start'})}
   else if(a==='rtModifier'){var rm=routineParNom(v), fm=rm&&routineFaite(rm.nom,key(today())); if(!rm)return; if(S.tab==='prog')S.rtOuverte=rm.nom; S.rtForm={nom:rm.nom,duree:(fm&&fm.duree)||rm.duree||'',rpe:fm&&fm.rpe!=null?fm.rpe:null}; render(); var dm=document.getElementById('rt-dur'); if(dm)dm.focus()}
   else if(a==='rtFait'){var rf=routineParNom(v), kf=key(today()); if(!rf)return; if(S.tab==='prog')S.rtOuverte=rf.nom; if(routineFaite(rf.nom,kf))saveRoutineCall({date:kf,nom:rf.nom,fait:false}); else{S.rtForm={nom:rf.nom,duree:rf.duree||'',rpe:null}; render(); var di=document.getElementById('rt-dur'); if(di)di.focus()}}
   // 07/12/2026 (demandé) : durée et RPE proposés à chaque fois ; obligatoires seulement si la routine compte dans la charge

@@ -510,7 +510,7 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='09/12 · fiche sans routine';
+var VERSION='09/12 · reps durée';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='08/12 · échauffement seul';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -697,7 +697,7 @@ function ficheSeanceHtml(s,qui,avecQR){
   var phases=blocs.map(function(b){return phase(b.titre).l}).filter(function(x,i,a){return a.indexOf(x)===i});
   var secs=blocs.map(function(b){var f=phase(b.titre), t=b.titre&&b.titre!=='Programme'?b.titre:f.l;
     var h='<h2 class="fi-h2"><i></i>'+esc(t.toUpperCase())+(t.toLowerCase()!==f.l.toLowerCase()?' <span>· '+esc(f.l)+'</span>':'')+'</h2>';
-    if(f.k!=='corps')return '<section class="fi-sec">'+h+'<div class="fi-tr fi-th"><span>N°</span><span>Photo</span><span>Exercice et consigne</span><span>Séries</span><span>Dose</span><span>Vidéo</span><span>Fait</span></div>'+
+    if(f.k!=='corps')return '<section class="fi-sec">'+h+'<div class="fi-tr fi-th"><span>N°</span><span>Photo</span><span>Exercice et consigne</span><span>Séries</span><span>Reps / durée</span><span>Vidéo</span><span>Fait</span></div>'+
       b.exos.map(function(e,i){var cons=[e.consigne,e.general&&e.general.trim()!==String(e.consigne||'').trim()?e.general:''].filter(function(x){return x}).join(' · ');
         return '<div class="fi-tr"><span class="fi-n">'+(i+1)+'</span><span>'+img(e,'')+'</span><div><span class="fi-nom">'+(e.methode&&!/^classique$/i.test(e.methode)?esc(e.methode)+' · ':'')+esc(e.nom)+'</span>'+(cons?' <span class="fi-cons">· '+esc(cons)+'</span>':'')+'</div>'+
           '<span>'+esc(e.series||'')+'</span><span style="font-weight:600">'+esc(doseTxt(e))+(e.rpe?' · RPE '+esc(e.rpe):'')+'</span><span>'+vid(e,46)+'</span><span class="fi-box"></span></div>'}).join('')+'</section>';

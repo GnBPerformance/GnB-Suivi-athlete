@@ -510,7 +510,7 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='08/12 · échauffement seul';
+var VERSION='09/12 · fiche sans routine';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='08/12 · échauffement seul';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -797,11 +797,6 @@ function routinesProgSection(){var l=trierRoutines(S.routines||[]); if(!l.length
       '<div class="tiny muted">'+esc([r.type,joursTxt(r)].filter(function(x){return x}).join(' · '))+'</div></div><span class="blue-t" aria-hidden="true">▾</span></summary><div class="body">'+progCorps(r)+'</div>'+
       '<div class="fin-prog">'+finRoutineHtml(r,k)+'</div>'+
       '<div class="fin-prog"><button class="btn ghost full" data-act="pdfRoutine" data-v="'+esc(r.nom)+'">'+I.pdf+'Télécharger la fiche (PDF)</button></div></details>'}).join('')}
-// fiche PDF d'une séance : les routines du même jour s'y ajoutent dans l'ordre (avant : matin et avant la séance ; après : le reste)
-function seanceAvecRoutines(s,liste,progs){var l=routinesLe(s.date,liste,progs); if(!l.length)return s;
-  var bl=function(r){return (r.blocs||[]).map(function(b){return {titre:'Routine · '+r.nom+(b.titre&&b.titre!=='Programme'?' · '+b.titre:''),exos:b.exos}})};
-  var av=[], ap=[]; l.forEach(function(r){(momentRang(r)<3?av:ap).push.apply(momentRang(r)<3?av:ap,bl(r))});
-  var o={}; for(var x in s)o[x]=s[x]; o.blocs=av.concat(s.blocs||[]).concat(ap); return o}
 function saveRoutineCall(doc){S.busy=true; render();
   call('saveRoutine',[PARAMS.a,PARAMS.k,doc]).then(function(data){setAth(data); S.busy=false; S.rtForm=null; render(); toast(doc.fait===false?'Routine décochée':'Routine faite'+(doc.duree?' : '+fmtN(doc.duree*doc.rpe)+' UA':''))})
   .catch(function(e){S.busy=false; render(); toast(errMsg(e))})}
@@ -1735,8 +1730,8 @@ app.addEventListener('click',function(e){
   else if(a==='refresh'){loadCoach().then(function(ok){if(ok)toast('Données actualisées')})}
   else if(a==='saveSeance')saveSeance();
   else if(a==='finProg'){var sp=SEANCES_PROG[v]; if(sp)finirProg(sp)}
-  else if(a==='pdfSeance'){var sq=SEANCES_PROG[v]; if(sq){var coachP=S.mode==='coach', quiP=coachP?(((S.roster&&S.roster.athletes)||[]).filter(function(x){return x.id===S.selected})[0]||{}).prenom:(S.profile&&S.profile.prenom), pc=coachP?S.progCoach[S.selected]:null;
-    imprimerSeance(seanceAvecRoutines(sq,coachP?((pc&&pc.routines)||[]).filter(function(x){return x.statut==='Active'}):S.routines,coachP?(pc&&pc.l):S.programme),quiP||'')}}
+  else if(a==='pdfSeance'){var sq=SEANCES_PROG[v]; if(sq){var coachP=S.mode==='coach', quiP=coachP?(((S.roster&&S.roster.athletes)||[]).filter(function(x){return x.id===S.selected})[0]||{}).prenom:(S.profile&&S.profile.prenom);
+    imprimerSeance(sq,quiP||'')}}
   else if(a==='pdfRoutine'){var rp=routineParNom(v); if(rp)imprimerSeance({date:key(today()),titre:'Routine : '+rp.nom,duree:rp.duree,blocs:rp.blocs},(S.profile&&S.profile.prenom)||'')}
   else if(a==='rtVoir'){S.rtOuverte=v; S.tab='prog'; S.toutesSeances=false; render(); var el=document.getElementById('rt-'+String(v).replace(/[^\w-]/g,'_')); if(el)el.scrollIntoView({block:'start'})}
   else if(a==='rtModifier'){var rm=routineParNom(v), fm=rm&&routineFaite(rm.nom,key(today())); if(!rm)return; if(S.tab==='prog')S.rtOuverte=rm.nom; S.rtForm={nom:rm.nom,duree:(fm&&fm.duree)||rm.duree||'',rpe:fm&&fm.rpe!=null?fm.rpe:null}; render(); var dm=document.getElementById('rt-dur'); if(dm)dm.focus()}

@@ -337,10 +337,10 @@ th{color:var(--accent)}
 #impression{position:absolute; left:-10000px; top:0; width:210mm; background:#FFFFFF; color:#111113}
 /* 07/12 soir : plus de réduction par « zoom » (à l'impression, la colonne de droite sortait de la page : cartes de droite plus étroites, QR coupés).
    La fiche garde la largeur exacte d'une page A4 ; pour tenir sur une page, elle passe par des tailles plus compactes (c1 à c3). */
-#impression .fiche{--ph:96px; --qr:76px; --fs:12px; --gap:10px; --pht:52px; width:210mm; background:#FFFFFF; color:#111113; font-family:'IBM Plex Sans',Arial,sans-serif; font-size:var(--fs); line-height:1.3}
-#impression .fiche.c1{--ph:80px; --qr:68px; --fs:11.5px; --gap:8px; --pht:46px}
-#impression .fiche.c2{--ph:66px; --qr:60px; --fs:11px; --gap:7px; --pht:40px}
-#impression .fiche.c3{--ph:54px; --qr:54px; --fs:10.5px; --gap:6px; --pht:34px}
+#impression .fiche{--ph:96px; --qr:76px; --qrt:64px; --fs:12px; --gap:10px; --pht:52px; width:210mm; background:#FFFFFF; color:#111113; font-family:'IBM Plex Sans',Arial,sans-serif; font-size:var(--fs); line-height:1.3}
+#impression .fiche.c1{--ph:80px; --qr:68px; --qrt:60px; --fs:11.5px; --gap:8px; --pht:46px}
+#impression .fiche.c2{--ph:66px; --qr:60px; --qrt:56px; --fs:11px; --gap:7px; --pht:40px}
+#impression .fiche.c3{--ph:54px; --qr:54px; --qrt:50px; --fs:10.5px; --gap:6px; --pht:34px}
 #impression .fiche.c2 .fi-tete,#impression .fiche.c3 .fi-tete{padding:9px 28px} #impression .fiche.c2 .fi-tete img,#impression .fiche.c3 .fi-tete img{height:58px; width:104px}
 #impression .fiche.c2 .fi-date,#impression .fiche.c3 .fi-date{font-size:26px} #impression .fiche.c3 .fi-corps{padding-top:10px}
 #impression .fiche.c3 .fi-cb{padding:6px 9px 8px; gap:5px} #impression .fiche.c3 .fi-tr{padding:3px 0}
@@ -367,7 +367,7 @@ th{color:var(--accent)}
 .fi-h2{margin:0 0 8px; display:flex; align-items:center; gap:8px; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:19px; letter-spacing:1px; color:#111113; break-after:avoid}
 .fi-h2 i{display:inline-block; width:5px; height:16px; background:#E1161E; transform:skewX(-20deg)}
 .fi-h2 span{font-family:'IBM Plex Sans',Arial,sans-serif; font-weight:500; font-size:12px; color:#5B5B63; letter-spacing:0}
-.fi-tr{display:grid; grid-template-columns:24px 96px minmax(0,1fr) 46px 110px 48px 26px; column-gap:10px; align-items:center; padding:5px 0; border-bottom:1px solid #E4E4E7; break-inside:avoid}
+.fi-tr{display:grid; grid-template-columns:24px 96px minmax(0,1fr) 46px 110px var(--qrt,64px) 26px; column-gap:10px; align-items:center; padding:5px 0; border-bottom:1px solid #E4E4E7; break-inside:avoid}
 .fi-th{border-bottom:2px solid #0A0A0B; padding-top:0; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.5px; color:#3F3F46; text-transform:uppercase}
 .fi-n{font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:15px; color:#A51C24}
 .fi-tr img{width:96px; height:var(--pht); object-fit:contain; background:#FFFFFF}
@@ -389,7 +389,9 @@ th{color:var(--accent)}
 .fi-txt{font-size:.96em; color:#27272A} .fi-txt b{color:#A51C24; font-size:10px; letter-spacing:1px}
 .fi-qr svg{width:var(--qr); height:var(--qr)}
 .fi-qrv{width:var(--qr); height:var(--qr); box-sizing:border-box; border:1.5px dashed #C4C4CC; border-radius:6px; display:flex; align-items:center; justify-content:center; padding:4px; font-size:9px; font-weight:600; color:#8A8A93; text-align:center; line-height:1.2}
-.fi-tr .fi-qrv{--qr:40px; font-size:8px}
+/* tableaux (échauffement, retour au calme, routines) : QR plus gros (09/12, demandé), même taille pour la case « Pas de vidéo » */
+.fi-tr svg{display:block; width:var(--qrt,64px); height:var(--qrt,64px)}
+.fi-tr .fi-qrv{--qr:var(--qrt,64px); font-size:8.5px}
 .fi-qr{width:var(--qr); flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9.5px; font-weight:700; color:#A51C24; text-align:center}
 .fi-pied{padding:2px 28px 16px; break-inside:avoid}
 .fi-cases{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px} .fi-cases div{border:1.5px solid #0A0A0B; border-radius:6px; padding:7px 10px}
@@ -510,7 +512,7 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='09/12 · reps durée';
+var VERSION='09/12 · QR échauffement';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='08/12 · échauffement seul';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -700,7 +702,7 @@ function ficheSeanceHtml(s,qui,avecQR){
     if(f.k!=='corps')return '<section class="fi-sec">'+h+'<div class="fi-tr fi-th"><span>N°</span><span>Photo</span><span>Exercice et consigne</span><span>Séries</span><span>Reps / durée</span><span>Vidéo</span><span>Fait</span></div>'+
       b.exos.map(function(e,i){var cons=[e.consigne,e.general&&e.general.trim()!==String(e.consigne||'').trim()?e.general:''].filter(function(x){return x}).join(' · ');
         return '<div class="fi-tr"><span class="fi-n">'+(i+1)+'</span><span>'+img(e,'')+'</span><div><span class="fi-nom">'+(e.methode&&!/^classique$/i.test(e.methode)?esc(e.methode)+' · ':'')+esc(e.nom)+'</span>'+(cons?' <span class="fi-cons">· '+esc(cons)+'</span>':'')+'</div>'+
-          '<span>'+esc(e.series||'')+'</span><span style="font-weight:600">'+esc(doseTxt(e))+(e.rpe?' · RPE '+esc(e.rpe):'')+'</span><span>'+vid(e,46)+'</span><span class="fi-box"></span></div>'}).join('')+'</section>';
+          '<span>'+esc(e.series||'')+'</span><span style="font-weight:600">'+esc(doseTxt(e))+(e.rpe?' · RPE '+esc(e.rpe):'')+'</span><span>'+vid(e,64)+'</span><span class="fi-box"></span></div>'}).join('')+'</section>';
     var cartes=b.exos.map(function(e,i){var aV=/^https?:\/\//.test(e.video||''), q=vid(e,76), ph=img(e,'fi-photo'), cons=e.consigne||e.general?'<div class="fi-txt"><b>À RETENIR </b>'+esc(e.consigne||'')+(e.general&&e.general.trim()!==String(e.consigne||'').trim()?(e.consigne?' · ':'')+esc(e.general):'')+'</div>':'';
       return '<article class="fi-carte"><div class="fi-ct"><span class="fi-num">'+(i+1)+'</span><span class="fi-cnom">'+esc(e.nom)+'</span><span class="fi-fait"><i></i>Fait</span></div><div class="fi-cb">'+
         '<div class="fi-chips">'+chipsEx(e).map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div>'+

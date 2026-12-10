@@ -331,6 +331,18 @@ th{color:var(--accent)}
 .prog-ex a{font-size:13px; font-weight:600}
 /* 09/12 : super-sets, bi-sets, circuits… encadrés ensemble dans le Programme */
 .prog-groupe{border:2px solid var(--accent); border-radius:12px; padding:0 12px; margin:10px 0; overflow:hidden}
+/* fenêtre « Titre de la fiche PDF » (préparateur seulement) */
+.tf-fond{position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:16px}
+.tf-boite{width:100%; max-width:440px; max-height:calc(100vh - 32px); overflow:auto; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:12px; box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.tf-boite h3{margin:0; font-size:18px}
+.tf-champ{display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:600}
+.tf-champ input{font:inherit; font-size:16px; font-weight:400; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); width:100%; box-sizing:border-box}
+.tf-champ input:focus{outline:2px solid var(--accent); outline-offset:1px}
+.tf-champ small{font-weight:400; color:var(--muted); font-size:12px}
+.tf-actions{display:flex; flex-wrap:wrap; gap:8px}
+.tf-actions .btn.primary{flex:1 1 100%}
+.tf-actions .btn.ghost{flex:1 1 0}
+@media print{.tf-fond{display:none!important}}
 .prog-groupe .pg-t{margin:0 -12px; padding:7px 12px; background:var(--accent); color:#FFFFFF; font-size:13px; font-weight:600; line-height:1.35}
 .prog-groupe .pg-t b{text-transform:uppercase; letter-spacing:.8px; margin-right:4px}
 .prog-groupe .pg-t+.prog-ex{border-top:none}
@@ -527,7 +539,7 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='09/12 · super-sets';
+var VERSION='10/12 · titre PDF';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='08/12 · échauffement seul';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -726,7 +738,13 @@ function groupesExos(exos){var out=[], i=0;
 function consigneGroupe(g,num){var n=g.idx.length, t=num?(n===2?num(g.idx[0])+' et '+num(g.idx[1]):'de '+num(g.idx[0])+' à '+num(g.idx[n-1])):'ces '+n+' exercices',
     tours=/(?:\*|x|×)\s*(\d+)/i.exec(g.m);
   return 'Enchaîne '+t+' sans pause'+(tours?', puis recommence ('+tours[1]+' tours)':'')+(g.repos?(tours?' · repos ':', puis repos ')+g.repos:'')}
-function ficheSeanceHtml(s,qui,avecQR){
+// en-tête de la fiche par défaut (petit titre, grand titre, sous-titre). Une routine n'a pas de date : elle se refait plusieurs fois.
+function enteteFiche(s){var blocs=(s.blocs||[]).filter(function(b){return b.exos&&b.exos.length});
+  var phases=blocs.map(function(b){return phase(b.titre).l}).filter(function(x,i,a){return a.indexOf(x)===i});
+  if(s.routine)return {k:'ROUTINE',titre:String(s.routine).toUpperCase(),sous:(phases.length?phases:['Routine']).join(' · ')};
+  return {k:'SÉANCE DU',titre:fmtLong(parseKey(s.date)).toUpperCase(),sous:[s.titre||'Prépa physique'].concat(phases).join(' · ')}}
+function ficheSeanceHtml(s,qui,avecQR,ent){
+  ent=ent||enteteFiche(s);
   var d=parseKey(s.date), blocs=(s.blocs||[]).filter(function(b){return b.exos&&b.exos.length}), fait=num(s.rpe)!=null;
   // chaque exercice a sa case vidéo, de la même taille : QR code s'il a une vidéo, sinon case en pointillés (les cartes restent identiques)
   var vid=function(e,t){return /^https?:\/\//.test(e.video||'')?(avecQR?qrSvg(e.video,t)||'<span class="fi-qrv">Vidéo dans l\'app</span>':'<span class="fi-qrv">Vidéo dans l\'app</span>'):'<span class="fi-qrv">Pas de vidéo</span>'};
@@ -755,8 +773,8 @@ function ficheSeanceHtml(s,qui,avecQR){
         rangs.push('<div class="fi-groupe">'+bandeau(x.g)+paires(x.g.idx.map(function(k){return cartes[k]}),true)+'</div>')} else seuls.push(cartes[x.i])});
     rangs.push(paires(seuls));
     return '<section class="fi-sec">'+h+'<div class="fi-cartes">'+rangs.join('')+'</div></section>'});
-  return '<header class="fi-tete"><img src="'+esc(LOGO_URL)+'" alt="GnB Performance"><div style="flex:1;min-width:0"><div class="fi-k">SÉANCE DU</div><div class="fi-date">'+esc(fmtLong(d).toUpperCase())+'</div>'+
-    '<div class="fi-sous">'+esc([s.titre||'Prépa physique'].concat(phases).join(' · '))+'</div></div>'+
+  return '<header class="fi-tete"><img src="'+esc(LOGO_URL)+'" alt="GnB Performance"><div style="flex:1;min-width:0">'+(ent.k?'<div class="fi-k">'+esc(ent.k)+'</div>':'')+(ent.titre?'<div class="fi-date">'+esc(ent.titre)+'</div>':'')+
+    (ent.sous?'<div class="fi-sous">'+esc(ent.sous)+'</div>':'')+'</div>'+
     '<div class="fi-info">'+(qui?'<div><span>Athlète</span> <b>'+esc(qui)+'</b></div>':'')+(s.duree&&!fait?'<div><span>Durée prévue</span> <b>'+esc(s.duree)+' min</b></div>':'')+(fait?'<div><span>Faite</span> <b>'+esc(s.duree)+' min · RPE '+esc(s.rpe)+'</b></div>':'')+'</div></header><div class="fi-barre"></div>'+
     '<div class="fi-corps">'+(secs.join('')||'<p>Pas de détail d\'exercices pour cette séance.</p>')+'</div>'+
     '<footer class="fi-pied"><div class="fi-cases"><div><b>Durée réelle</b> '+(fait?esc(s.duree)+' min':'........ min')+'</div><div><b>RPE séance</b> '+(fait?esc(s.rpe)+' / 10':'........ / 10')+'</div><div><b>Douleur / ressenti</b> ..............</div></div>'+
@@ -768,17 +786,40 @@ var PAGE_A4=1075;
 function ajusterFiche(f){var niv=['','c1','c2','c3'];
   for(var i=0;i<niv.length;i++){f.className='fiche'+(niv[i]?' '+niv[i]:''); if(f.scrollHeight<=PAGE_A4)return 1}
   f.className='fiche'; return Math.ceil(f.scrollHeight/PAGE_A4)}
-function imprimerSeance(s,qui){
+// nom du fichier PDF : d'après le titre affiché sur la fiche (caractères interdits dans un nom de fichier retirés)
+function nomFiche(s,qui,ent){var base=ent?[ent.k,ent.titre].filter(function(x){return x}).join(' '):(s.routine?'Routine '+s.routine:'Séance '+s.date);
+  base=String(base||'Fiche').replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim(); return (base||'Fiche')+(qui?' - '+qui:'')}
+// préparateur seulement : titre de la fiche modifiable juste avant le téléchargement. Rien n'est enregistré, rien ne change dans l'app ni dans le Sheet.
+function demanderTitreFiche(s,qui){
+  if(S.pdfBusy)return; var old=document.getElementById('titre-fiche'); if(old)old.remove();
+  var dft=enteteFiche(s), ov=document.createElement('div'); ov.id='titre-fiche'; ov.className='tf-fond';
+  var champ=function(id,lab,val,aide){return '<label class="tf-champ"><span>'+lab+'</span><input id="'+id+'" type="text" value="'+esc(val)+'" autocomplete="off" maxlength="120">'+(aide?'<small>'+aide+'</small>':'')+'</label>'};
+  ov.innerHTML='<div class="tf-boite" role="dialog" aria-modal="true" aria-labelledby="tf-h"><h3 id="tf-h">Titre de la fiche PDF</h3>'+
+    '<p class="small muted" style="margin:0">Visible seulement sur la fiche téléchargée : le nom de la séance ne change ni dans l\'app ni dans le Sheet. Une ligne vide n\'est pas imprimée.</p>'+
+    champ('tf-k','Petit titre',dft.k,'')+champ('tf-t','Grand titre',dft.titre,s.routine?'':'Efface la date pour une fiche à refaire plusieurs fois.')+champ('tf-s','Sous-titre',dft.sous,'')+
+    '<div class="tf-actions"><button type="button" class="btn primary" data-tf="ok">'+I.pdf+'Télécharger la fiche</button><button type="button" class="btn ghost" data-tf="raz">Titre d\'origine</button><button type="button" class="btn ghost" data-tf="non">Annuler</button></div></div>';
+  document.body.appendChild(ov);
+  var val=function(id){return document.getElementById(id).value.replace(/\s+/g,' ').trim()};
+  var fermer=function(){ov.remove(); document.removeEventListener('keydown',clavier)};
+  var valider=function(){var ent={k:val('tf-k'),titre:val('tf-t'),sous:val('tf-s')}; fermer(); imprimerSeance(s,qui,ent)};
+  var clavier=function(e){if(e.key==='Escape')fermer(); else if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'){e.preventDefault(); valider()}};
+  document.addEventListener('keydown',clavier);
+  ov.addEventListener('click',function(e){if(e.target===ov)return fermer(); var b=e.target.closest('[data-tf]'); if(!b)return; var w=b.getAttribute('data-tf');
+    if(w==='non')fermer(); else if(w==='ok')valider();
+    else {document.getElementById('tf-k').value=dft.k; document.getElementById('tf-t').value=dft.titre; document.getElementById('tf-s').value=dft.sous}});
+  var t=document.getElementById('tf-t'); try{t.focus(); t.select()}catch(e){}
+}
+function imprimerSeance(s,qui,ent){
   if(S.pdfBusy)return; S.pdfBusy=true; toast('Préparation de la fiche…');
   chargerQR().then(function(okQR){
     var old=document.getElementById('impression'); if(old)old.remove();
-    var box=document.createElement('div'); box.id='impression'; box.innerHTML='<div class="fiche">'+ficheSeanceHtml(s,qui,okQR)+'</div>'; document.body.appendChild(box);
+    var box=document.createElement('div'); box.id='impression'; box.innerHTML='<div class="fiche">'+ficheSeanceHtml(s,qui,okQR,ent)+'</div>'; document.body.appendChild(box);
     var imgs=[].slice.call(box.querySelectorAll('img'));
     return Promise.all(imgs.map(function(im){return new Promise(function(r){
       im.addEventListener('error',function(){var m=/googleusercontent\.com\/d\/([\w-]+)/.exec(im.src); if(m&&!im.getAttribute('data-fb')){im.setAttribute('data-fb','1'); im.src='https://drive.google.com/thumbnail?id='+m[1]+'&sz=w480'} else {im.style.visibility='hidden'; r()}});
       if(im.complete&&im.naturalWidth)return r(); im.addEventListener('load',function(){r()}); setTimeout(r,6000)})})).then(function(){
       var pages=ajusterFiche(box.querySelector('.fiche'));
-      document.title='Séance '+s.date+(qui?' - '+qui:'');
+      document.title=nomFiche(s,qui,ent);
       S.pdfPages=pages; setTimeout(function(){try{window.print()}catch(e){toast('Impression impossible sur cet appareil.')}},60);
       if(!okQR)toast('QR codes indisponibles (pas de réseau) : les vidéos restent dans l\'app.');
     });
@@ -850,7 +891,8 @@ function routinesCoachCard(r){var p=S.progCoach[r.id]; if(!p||p.etat!=='ok'||!(p
   var t=today(), act=trierRoutines(p.routines.filter(function(x){return x.statut==='Active'})), autres=p.routines.filter(function(x){return x.statut!=='Active'});
   var regul=function(x){var prev=0, fait=0; for(var i=0;i<28;i++){var k=key(addDays(t,-i)); if(routineLe(x,k,p.l)){prev++; if(routineFaite(x.nom,k,p.faites))fait++}} return {prev:prev,fait:fait}};
   return '<div class="card stack" style="gap:10px;margin-top:12px"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:16px">Routines de '+esc(r.name)+'</h3><span class="tiny muted">onglet Routines · régularité sur 28 jours</span></div>'+
-   (act.length?act.map(function(x){var g=regul(x); return '<div class="row between small" style="gap:8px;border-top:1px solid var(--line);padding-top:6px"><div style="min-width:0"><b>'+esc(x.nom)+'</b><div class="tiny muted">'+esc([x.type,joursTxt(x)].filter(function(y){return y}).join(' · '))+(x.charge?' · compte dans la charge':'')+'</div></div><span class="pill '+(g.prev&&g.fait/g.prev>=0.8?'s-ok':g.prev?'s-warn':'s-na')+'">'+(g.prev?g.fait+' / '+g.prev:'pas encore prévue')+'</span></div>'}).join(''):'<p class="small muted" style="margin:0">Aucune routine active.</p>')+
+   (act.length?act.map(function(x){var g=regul(x); return '<div class="row between small" style="gap:8px;border-top:1px solid var(--line);padding-top:6px"><div style="min-width:0"><b>'+esc(x.nom)+'</b><div class="tiny muted">'+esc([x.type,joursTxt(x)].filter(function(y){return y}).join(' · '))+(x.charge?' · compte dans la charge':'')+'</div></div><span class="pill '+(g.prev&&g.fait/g.prev>=0.8?'s-ok':g.prev?'s-warn':'s-na')+'">'+(g.prev?g.fait+' / '+g.prev:'pas encore prévue')+'</span></div>'+
+     ((x.blocs||[]).some(function(b){return b.exos&&b.exos.length})?'<button class="btn ghost full" style="margin-top:-2px" data-act="pdfRoutineC" data-v="'+esc(x.nom)+'">'+I.pdf+'Fiche PDF de cette routine</button>':'')}).join(''):'<p class="small muted" style="margin:0">Aucune routine active.</p>')+
    (autres.length?'<div class="tiny muted">En pause ou terminées : '+esc(autres.map(function(x){return x.nom+' ('+x.statut.toLowerCase()+')'}).join(', '))+'</div>':'')+'</div>'}
 window.addEventListener('afterprint',function(){var b=document.getElementById('impression'); if(b)b.remove(); document.title=TITRE_PAGE});
 // une séance du programme peut être complétée (durée, RPE) le jour même et jusqu'à 14 jours après (même limite que le serveur)
@@ -1779,8 +1821,10 @@ app.addEventListener('click',function(e){
   else if(a==='saveSeance')saveSeance();
   else if(a==='finProg'){var sp=SEANCES_PROG[v]; if(sp)finirProg(sp)}
   else if(a==='pdfSeance'){var sq=SEANCES_PROG[v]; if(sq){var coachP=S.mode==='coach', quiP=coachP?(((S.roster&&S.roster.athletes)||[]).filter(function(x){return x.id===S.selected})[0]||{}).prenom:(S.profile&&S.profile.prenom);
-    imprimerSeance(sq,quiP||'')}}
-  else if(a==='pdfRoutine'){var rp=routineParNom(v); if(rp)imprimerSeance({date:key(today()),titre:'Routine : '+rp.nom,duree:rp.duree,blocs:rp.blocs},(S.profile&&S.profile.prenom)||'')}
+    if(coachP)demanderTitreFiche(sq,quiP||''); else imprimerSeance(sq,quiP||'')}}   // seul le préparateur peut changer le titre de la fiche
+  else if(a==='pdfRoutine'){var rp=routineParNom(v); if(rp)imprimerSeance({date:key(today()),routine:rp.nom,titre:'Routine : '+rp.nom,duree:rp.duree,blocs:rp.blocs},(S.profile&&S.profile.prenom)||'')}
+  else if(a==='pdfRoutineC'&&S.mode==='coach'){var pc=S.progCoach[S.selected], n=String(v).toLowerCase(), rc=pc&&(pc.routines||[]).filter(function(x){return x.nom.toLowerCase()===n})[0];
+    if(rc)demanderTitreFiche({date:key(today()),routine:rc.nom,titre:'Routine : '+rc.nom,duree:rc.duree,blocs:rc.blocs},(((S.roster&&S.roster.athletes)||[]).filter(function(x){return x.id===S.selected})[0]||{}).prenom||'')}
   else if(a==='rtVoir'){S.rtOuverte=v; S.tab='prog'; S.toutesSeances=false; render(); var el=document.getElementById('rt-'+String(v).replace(/[^\w-]/g,'_')); if(el)el.scrollIntoView({block:'start'})}
   else if(a==='rtModifier'){var rm=routineParNom(v), fm=rm&&routineFaite(rm.nom,key(today())); if(!rm)return; if(S.tab==='prog')S.rtOuverte=rm.nom; S.rtForm={nom:rm.nom,duree:(fm&&fm.duree)||rm.duree||'',rpe:fm&&fm.rpe!=null?fm.rpe:null}; render(); var dm=document.getElementById('rt-dur'); if(dm)dm.focus()}
   else if(a==='rtFait'){var rf=routineParNom(v), kf=key(today()); if(!rf)return; if(S.tab==='prog')S.rtOuverte=rf.nom; if(routineFaite(rf.nom,kf))saveRoutineCall({date:kf,nom:rf.nom,fait:false}); else{S.rtForm={nom:rf.nom,duree:rf.duree||'',rpe:null}; render(); var di=document.getElementById('rt-dur'); if(di)di.focus()}}

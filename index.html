@@ -530,6 +530,53 @@ details.mois details.prog{background:var(--bg)}
 .ty-1{background:var(--ty-1)} .ty-2{background:var(--ty-2)} .ty-3{background:var(--ty-3)} .ty-4{background:var(--ty-4)}
 @media (max-width:620px){.outil{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important; animation:none!important}}
+/* ---------- version ordinateur (14/12/2026) : les mêmes écrans, mieux répartis sur un grand écran.
+   Rien n'est ajouté ni retiré : seulement de la mise en page, en CSS (aucun fichier ni calcul de plus au démarrage).
+   data-vue (ath / coach) et data-onglet sont posés sur <html> par render(). Sur téléphone et tablette en hauteur, rien ne change. */
+@media screen and (min-width:960px){
+  /* athlète : barre d'onglets à gauche, contenu sur deux colonnes */
+  html[data-vue="ath"] nav.tabs{top:83px; bottom:0; right:auto; width:96px; border-top:none; border-right:1px solid var(--line); padding-bottom:0}
+  html[data-vue="ath"] nav.tabs .in{display:flex!important; flex-direction:column; height:auto; max-width:none; padding-top:12px; gap:4px}
+  html[data-vue="ath"] nav.tabs button{height:72px; font-size:12px}
+  html[data-vue="ath"][data-theme="gnb"] nav.tabs button[aria-current="page"]::before{top:16px; bottom:16px; left:0; width:3px; height:auto; margin-left:0; transform:none}
+  html[data-vue="ath"] #app{padding-left:96px}
+  html[data-vue="ath"] .topbar{margin-left:-96px}
+  html[data-vue="ath"] .topbar .in{max-width:none; padding:0 32px 0 0}
+  html[data-vue="ath"] .topbar .marque{width:96px; display:flex; justify-content:center}
+  html[data-vue="ath"] .toast{bottom:28px; margin-left:48px}
+  html[data-vue="ath"] .wrap.stack{max-width:1120px; padding:28px 32px 56px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 20px; align-items:start}
+  html[data-vue="ath"] .wrap.stack>*{grid-column:1/-1; min-width:0}
+  html[data-vue="ath"] .wrap.stack>.card{grid-column:auto}
+  /* cartes qui ont besoin de toute la largeur : frise, tableau annuel, listes de séances, formulaire d'une séance */
+  html[data-vue="ath"] .wrap.stack>.card:has(.frise,.pa-wrap,table,details.prog,details.mois,details.pd-mois){grid-column:1/-1}
+  html[data-vue="ath"] .wrap.stack>.card.install{grid-column:1/-1}
+  /* champs de saisie seuls (durée du sommeil…) : une colonne, pas toute la largeur ; gros boutons du bas : largeur d'un téléphone, centrés */
+  html[data-vue="ath"] .wrap.stack>div:not(.card):has(>.field,>input,>textarea){grid-column:auto}
+  html[data-vue="ath"] .wrap.stack>.btn.full{justify-self:center; width:min(100%,520px)}
+  /* Accueil : en-tête et anneaux côte à côte */
+  html[data-vue="ath"][data-onglet="home"] .wrap.stack>.hero{grid-column:1}
+  html[data-vue="ath"][data-onglet="home"] .wrap.stack>.anneaux{grid-column:2; grid-row:span 2}
+  /* Saisir : un seul formulaire, centré, sans s'étirer */
+  html[data-vue="ath"][data-onglet="seance"] .wrap.stack{max-width:720px; grid-template-columns:minmax(0,1fr)}
+  html[data-vue="ath"][data-onglet="seance"] .wrap.stack>.card{grid-column:1/-1}
+  /* listes (séances de Progrès…) en deux colonnes */
+  html[data-vue="ath"] .wrap.stack>.list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 20px; align-items:start}
+  /* détail d'une séance : exercices deux par deux */
+  html[data-vue="ath"] .prog-bloc{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; align-items:start}
+  html[data-vue="ath"] .prog-bloc>.bloc-h,html[data-vue="ath"] .prog-bloc>.prog-groupe{grid-column:1/-1}
+  html[data-vue="ath"] .prog-bloc>.prog-groupe{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; align-items:start}
+  html[data-vue="ath"] .prog-groupe>.pg-t{grid-column:1/-1}
+  /* préparateur : plus large, fiche de l'athlète en deux colonnes */
+  html[data-vue="coach"] .wrap.wide{max-width:1360px; padding:28px 32px 48px}
+  html[data-vue="coach"] .topbar .in{max-width:1360px}
+  .fiche-grille{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; align-items:start; margin-top:12px}
+  .fiche-grille>*{margin-top:0!important; min-width:0}
+  .fiche-grille>.two,.fiche-grille>.fg-large{grid-column:1/-1}
+  html[data-vue="coach"] .sect>.list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 20px}
+}
+@media screen and (min-width:1400px){
+  html[data-vue="ath"] .wrap.stack{max-width:1240px}
+}
 </style>
 </head>
 <body>
@@ -539,7 +586,7 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='10/12 · titre PDF';
+var VERSION='14/12 · version ordinateur';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='08/12 · échauffement seul';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -1470,7 +1517,7 @@ function linksSection(){
 function detail(r){
   SEANCES_PROG={};
   var ref=today(), wk=weekly(r.se,ref,8), recent=r.se.filter(function(s){return s.date<=key(ref)}).sort(function(a,b){return a.date<b.date?1:-1}).slice(0,6), m=r.m;
-  return '<div class="sect"><div class="row between"><h2 style="margin:0">'+esc(r.name)+'</h2><button class="btn ghost blue" data-act="sel" data-v="">Fermer</button></div>'+
+  return '<div class="sect"><div class="row between"><h2 style="margin:0">'+esc(r.name)+'</h2><button class="btn ghost blue" data-act="sel" data-v="">Fermer</button></div><div class="fiche-grille">'+
   (outilDe(r.id,'forme')==='off'?'':sur('État de forme',function(){return formeCard(r)}))+
   sur('Outils actifs',function(){return actifsCard(r)})+
   sur('Séances',function(){return seancesProgCard(r)})+sur('Routines',function(){return routinesCoachCard(r)})+
@@ -1482,7 +1529,7 @@ function detail(r){
   sur('Wellness',function(){return wellnessCard(r)})+
   (outilDe(r.id,'sommeil')==='off'?'':sur('Sommeil',function(){return sommeilCard(r.we,paramDe(r.id,'sommeil_h',8),false)}))+
   sur('Charges conseillées',function(){return forceCard(r)})+sur('Croissance',function(){return croissanceCard(r)})+
-  sur('Reprise, objectifs, compétitions',function(){return lot5Cartes(r)})+sur('Outils de l\'athlète',function(){return outilsSection(r)})+'</div>';
+  sur('Reprise, objectifs, compétitions',function(){return lot5Cartes(r)})+sur('Outils de l\'athlète',function(){return outilsSection(r)})+'</div></div>';
 }
 // ---------- fiche préparateur : les outils actifs pour cet athlète, avec leur état (un outil activé se voit tout de suite, même sans réponse)
 var ETAT_OUTIL={
@@ -1649,7 +1696,7 @@ function wellnessCard(r){
   var days=[]; for(var i=13;i>=0;i--){var d=addDays(ref,-i), w=byDay[key(d)]; days.push({d:d,v:w?(wscore(w)||0):0})}
   var last=r.we.filter(function(w){return wscore(w)!=null}).sort(function(a,b){return a.date<b.date?1:-1}).slice(0,7);
   var cell=function(v){var n=num(v); if(n==null)return '<td class="n muted">–</td>'; return '<td class="n">'+(n<=2?'<span class="pill s-warn" style="font-size:12px;padding:2px 8px">'+n+'</span>':n)+'</td>'};
-  return '<div class="card stack" style="gap:12px;margin-top:12px"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:16px">Wellness</h3>'+
+  return '<div class="card stack fg-large" style="gap:12px;margin-top:12px"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:16px">Wellness</h3>'+
    '<span class="small muted">Aujourd\'hui : '+(m.wt==null?'non saisi':'<b class="blue-t">'+m.wt+'/25</b>')+(m.z!=null?' · z '+(m.z>0?'+':'')+m.z.toFixed(1):'')+' · <span class="pill '+cls(m.sw)+'">'+esc(m.sw)+'</span></span></div>'+
    bars(days,90,function(x){return DL[x.d.getDay()]},function(){return ''})+
    '<div class="tiny muted">Score total sur 25, 14 derniers jours. Ligne de base : '+m.n+' réponse(s) sur 28 j.</div>'+
@@ -1736,6 +1783,8 @@ window.addEventListener('pageshow',function(e){if(e.persisted)majAuRetour()});
 window.addEventListener('focus',majAuRetour);
 function render(){
   var focusId=document.activeElement&&document.activeElement.id;
+  // version ordinateur : la mise en page large (CSS) dépend de la vue et de l'onglet ouverts
+  var R=document.documentElement; R.setAttribute('data-vue',S.mode==='coach'?'coach':S.mode==='athlete'?'ath':String(S.mode||'')); R.setAttribute('data-onglet',S.tab||'');
   var html;
   try{
     if(S.mode==='loading')html='<div class="wrap splash"><i class="lg-plein" role="img" aria-label="GnB Performance"></i><p class="muted">Chargement…</p></div>';

@@ -544,23 +544,16 @@ details.mois details.prog{background:var(--bg)}
   html[data-vue="ath"] .topbar .in{max-width:none; padding:0 32px 0 0}
   html[data-vue="ath"] .topbar .marque{width:96px; display:flex; justify-content:center}
   html[data-vue="ath"] .toast{bottom:28px; margin-left:48px}
-  html[data-vue="ath"] .wrap.stack{max-width:1120px; padding:28px 32px 56px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 20px; align-items:start}
-  html[data-vue="ath"] .wrap.stack>*{grid-column:1/-1; min-width:0}
-  html[data-vue="ath"] .wrap.stack>.card{grid-column:auto}
-  /* cartes qui ont besoin de toute la largeur : frise, tableau annuel, listes de séances, formulaire d'une séance */
-  html[data-vue="ath"] .wrap.stack>.card:has(.frise,.pa-wrap,table,details.prog,details.mois,details.pd-mois){grid-column:1/-1}
-  html[data-vue="ath"] .wrap.stack>.card.install{grid-column:1/-1}
-  /* champs de saisie seuls (durée du sommeil…) : une colonne, pas toute la largeur ; gros boutons du bas : largeur d'un téléphone, centrés */
-  html[data-vue="ath"] .wrap.stack>div:not(.card):has(>.field,>input,>textarea){grid-column:auto}
-  html[data-vue="ath"] .wrap.stack>.btn.full{justify-self:center; width:min(100%,520px)}
-  /* Accueil : en-tête et anneaux côte à côte */
-  html[data-vue="ath"][data-onglet="home"] .wrap.stack>.hero{grid-column:1}
-  html[data-vue="ath"][data-onglet="home"] .wrap.stack>.anneaux{grid-column:2; grid-row:span 2}
+  html[data-vue="ath"] .wrap.stack{max-width:1120px; padding:28px 32px 56px}
+  html[data-vue="ath"] .wrap.stack>.btn.full{align-self:center; width:min(100%,520px)}
   /* Saisir : un seul formulaire, centré, sans s'étirer */
-  html[data-vue="ath"][data-onglet="seance"] .wrap.stack{max-width:720px; grid-template-columns:minmax(0,1fr)}
-  html[data-vue="ath"][data-onglet="seance"] .wrap.stack>.card{grid-column:1/-1}
-  /* listes (séances de Progrès…) en deux colonnes */
-  html[data-vue="ath"] .wrap.stack>.list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 20px; align-items:start}
+  html[data-vue="ath"][data-onglet="seance"] .wrap.stack{max-width:720px}
+  /* deux colonnes indépendantes (posées par colonnesOrdi après l'affichage) : chaque colonne se remplit de haut en bas,
+     sans trou sous une carte courte ; ouvrir une carte ne pousse que les cartes de sa colonne */
+  .col2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:20px; align-items:start}
+  .col2-c{display:flex; flex-direction:column; min-width:0}
+  .col2-c>*{min-width:0; margin-top:0!important}
+  .col2-mes{width:calc(50% - 10px)!important; align-self:flex-start}
   /* détail d'une séance : exercices deux par deux */
   html[data-vue="ath"] .prog-bloc{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; align-items:start}
   html[data-vue="ath"] .prog-bloc>.bloc-h,html[data-vue="ath"] .prog-bloc>.prog-groupe{grid-column:1/-1}
@@ -569,9 +562,8 @@ details.mois details.prog{background:var(--bg)}
   /* préparateur : plus large, fiche de l'athlète en deux colonnes */
   html[data-vue="coach"] .wrap.wide{max-width:1360px; padding:28px 32px 48px}
   html[data-vue="coach"] .topbar .in{max-width:1360px}
-  .fiche-grille{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; align-items:start; margin-top:12px}
+  .fiche-grille{display:flex; flex-direction:column; gap:16px; margin-top:12px}
   .fiche-grille>*{margin-top:0!important; min-width:0}
-  .fiche-grille>.two,.fiche-grille>.fg-large{grid-column:1/-1}
   html[data-vue="coach"] .sect>.list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 20px}
 }
 @media screen and (min-width:1400px){
@@ -586,7 +578,7 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='14/12 · version ordinateur';
+var VERSION='14/12 · ordinateur 2';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='08/12 · échauffement seul';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -1807,7 +1799,49 @@ function render(){
   var pa=app.querySelector('.pa-wrap[data-ci]'); if(pa){   // tableau annuel : noms des blocs calés juste après la colonne des intitulés, puis défilement vers la semaine en cours
     var lb=pa.querySelector('.pa-lab'), c1=pa.querySelector('.pa-sem'), lw=lb?lb.getBoundingClientRect().width:90, cw=c1?c1.getBoundingClientRect().width:44;
     pa.style.setProperty('--pa-lab',Math.ceil(lw+4)+'px'); pa.scrollLeft=Math.max(0,+pa.getAttribute('data-ci')*cw-cw)}
+  try{colonnesOrdi()}catch(e){}   // simple mise en page : en cas de souci, l'écran reste en une colonne
   if(focusId){var el=document.getElementById(focusId); if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&!el.readOnly){el.focus()}}
+}
+// ---------- version ordinateur : les cartes à la suite sont réparties en deux colonnes indépendantes, dans l'ordre de lecture
+// (chaque carte va dans la colonne la moins haute). Les éléments larges (titres, frise, tableaux, listes de séances,
+// formulaires) restent sur toute la largeur et coupent la répartition. Rien n'est ajouté ni retiré, l'ordre reste celui du téléphone.
+var ORDI=window.matchMedia?window.matchMedia('screen and (min-width:960px)'):null;
+// passage ordinateur ↔ téléphone (fenêtre élargie / rétrécie, tablette tournée) : on refait l'écran une seule fois, au franchissement
+var ORDI_POSE=null;
+if(ORDI){var auChangement=function(){var m=ORDI.matches; if(ORDI_POSE===null||m===ORDI_POSE)return; if(S.mode==='athlete'||S.mode==='coach')render()};
+  if(ORDI.addEventListener)ORDI.addEventListener('change',auChangement); else if(ORDI.addListener)ORDI.addListener(auChangement);
+  window.addEventListener('resize',auChangement)}
+var LARGE_ATH='.frise,.pa-wrap,table,details.prog,details.mois,details.pd-mois';
+function enColonneAth(e){
+  if(e.classList.contains('install'))return false;
+  if(e.classList.contains('card')||e.classList.contains('hero')||e.classList.contains('anneaux'))return !e.querySelector(LARGE_ATH);
+  return e.tagName==='DIV'&&!!e.querySelector(':scope>.field,:scope>input,:scope>textarea')&&!e.querySelector('h1,h2,h3');
+}
+function colonnesOrdi(){
+  if(!ORDI)return;
+  ORDI_POSE=ORDI.matches; if(!ORDI_POSE)return;
+  var boites=[];
+  if(S.mode==='athlete'&&S.tab!=='seance'){
+    var w=app.querySelector('.wrap.stack');
+    if(w){boites.push([w,enColonneAth]); [].forEach.call(w.querySelectorAll(':scope>.list'),function(l){boites.push([l,function(){return true}])})}
+  }
+  if(S.mode==='coach')[].forEach.call(app.querySelectorAll('.fiche-grille'),function(g){boites.push([g,function(e){return !e.classList.contains('two')&&!e.classList.contains('fg-large')}])});
+  // 1) repérer les séries de cartes à la suite ; 2) les mesurer toutes d'un coup, à la largeur d'une colonne ; 3) les ranger
+  var series=[];
+  boites.forEach(function(b){
+    var s=[];
+    [].slice.call(b[0].children).forEach(function(e){if(b[1](e))s.push(e); else{if(s.length>1)series.push({boite:b[0],el:s}); s=[]}});
+    if(s.length>1)series.push({boite:b[0],el:s});
+  });
+  if(!series.length)return;
+  series.forEach(function(x){x.el.forEach(function(e){e.classList.add('col2-mes')})});
+  series.forEach(function(x){x.h=x.el.map(function(e){return e.offsetHeight}); x.gap=parseFloat(getComputedStyle(x.boite).rowGap)||16});
+  series.forEach(function(x){
+    var duo=document.createElement('div'), cols=[], h=[0,0];
+    duo.className='col2'; x.boite.insertBefore(duo,x.el[0]);
+    for(var i=0;i<2;i++){var c=document.createElement('div'); c.className='col2-c'; c.style.gap=x.gap+'px'; duo.appendChild(c); cols.push(c)}
+    x.el.forEach(function(e,i){e.classList.remove('col2-mes'); var j=h[1]<h[0]?1:0; cols[j].appendChild(e); h[j]+=x.h[i]+x.gap});
+  });
 }
 
 // ---------- serveur (Google Apps Script)

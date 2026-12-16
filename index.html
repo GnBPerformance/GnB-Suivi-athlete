@@ -534,6 +534,29 @@ details.mois details.prog{background:var(--bg)}
 .fichier-cache{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none}
 .montre-l{margin-top:4px}
 .montre-tours>summary{cursor:pointer; margin-top:2px}
+/* compte rendu de la montre (16/12/2026 soir) : chiffres clés, zones de FC, courbe */
+:root{--z1:#8A94A6; --z2:#3B82F6; --z3:#22A55A; --z4:#F59E0B; --z5:#E1161E}
+.mt-grille{display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:6px}
+.mt-k{background:var(--fond-anneaux-2,rgba(127,127,127,.1)); border-radius:8px; padding:6px 8px; min-width:0}
+.mt-k b{display:block; font-family:var(--display); font-size:17px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mt-k span{font-size:11px; color:var(--muted)}
+.mt-titre{font-size:12px; font-weight:700; margin:12px 0 6px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.mt-barre{display:flex; height:12px; border-radius:6px; overflow:hidden; gap:2px}
+.mt-barre span{min-width:3px}
+.mt-zones{display:grid; gap:3px; margin:8px 0 6px; font-size:12px}
+.mt-zones>div{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.mt-zones i{width:10px; height:10px; border-radius:3px; flex:none}
+.mt-zones .mt-v{margin-left:auto; font-weight:600; white-space:nowrap}
+.mt-barre .z1,.mt-zones .z1{background:var(--z1)} .mt-barre .z2,.mt-zones .z2{background:var(--z2)} .mt-barre .z3,.mt-zones .z3{background:var(--z3)} .mt-barre .z4,.mt-zones .z4{background:var(--z4)} .mt-barre .z5,.mt-zones .z5{background:var(--z5)}
+/* montre, semaine par semaine : deux barres par semaine (charge FC, charge RPE), puis Z4-Z5 */
+.mt-paire{display:flex; align-items:flex-end; gap:3px; width:100%; flex:1}
+.mt-paire .bar{flex:1; width:auto}
+html .bar.mt-bfc,.dot.mt-bfc{background:var(--z5)} html .bar.mt-bua,.dot.mt-bua{background:var(--bar-past,#8A94A6)} html .bar.mt-bz{background:var(--z4)}
+html .bar.mt-bfc.empty,html .bar.mt-bua.empty{background:var(--line)}
+.mt-duo .bar-col{justify-content:flex-end}
+table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{padding:6px 5px; white-space:nowrap} table.mt-tab th{font-size:11px}
+.mt-courbe{display:block; width:100%; height:90px; background:var(--fond-anneaux-2,rgba(127,127,127,.08)); border-radius:8px}
+.mt-courbe .z1{fill:var(--z1)} .mt-courbe .z2{fill:var(--z2)} .mt-courbe .z3{fill:var(--z3)} .mt-courbe .z4{fill:var(--z4)} .mt-courbe .z5{fill:var(--z5)}
 /* ---------- version ordinateur (14/12/2026) : les mêmes écrans, mieux répartis sur un grand écran.
    Rien n'est ajouté ni retiré : seulement de la mise en page, en CSS (aucun fichier ni calcul de plus au démarrage).
    data-vue (ath / coach) et data-onglet sont posés sur <html> par render(). Sur téléphone et tablette en hauteur, rien ne change. */
@@ -582,9 +605,9 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='16/12 · montre partout';
+var VERSION='16/12 · montre semaines';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='16/12 · montre partout';
+var SCRIPT_MIN='16/12 · montre semaines';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -696,6 +719,30 @@ function bars(items,h,labelFn,clsFn,titreFn,classe){var max=Math.max.apply(null,
   return '<div class="bars'+(classe?' '+classe:'')+'" style="height:'+(h+22)+'px">'+items.map(function(x){var hh=x.v>0?Math.max(6,Math.round(x.v/max*h)):4;
     return '<div class="bar-col"><div class="bar '+(x.v>0?clsFn(x):'empty')+'" style="height:'+hh+'px" title="'+esc(titreFn?titreFn(x):fmtN(x.v)+' UA')+'"></div><span class="tiny muted">'+esc(labelFn(x))+'</span></div>'}).join('')+'</div>'}
 var DL=['D','L','M','M','J','V','S'];
+// montre, semaine par semaine (16/12/2026 soir) : charge FC (Edwards) à côté de la charge RPE, et temps en Z4-Z5.
+// La charge FC ne compte que les séances importées avec la FC : le nombre de séances avec montre est donc toujours affiché.
+function montreSemaines(se,ref,n){var monday=addDays(ref,-((ref.getDay()+6)%7)), out=[];
+  for(var i=n-1;i>=0;i--){var st=addDays(monday,-7*i), en=addDays(st,7), w={start:st,cur:i===0,fc:0,ua:0,z45:0,nM:0,n:0};
+    se.forEach(function(s){var d=parseKey(s.date); if(!d||d<st||d>=en||d>ref)return; var L=load(s); if(L!=null){w.ua+=L; w.n++}
+      var m=s.montre; if(m&&m.zones&&num(m.trimp)!=null){w.fc+=num(m.trimp); w.nM++; var z=String(m.zones).split('|').map(Number); if(z.length===5)w.z45+=(z[3]||0)+(z[4]||0)}});
+    w.z45=Math.round(w.z45); out.push(w)}
+  return out}
+function montreSemCard(se,pourAthlete){
+  var w=montreSemaines(se||[],today(),8), tot=w.reduce(function(a,x){return a+x.nM},0);
+  var debut='<div class="card stack" style="gap:12px'+(pourAthlete?'':';margin-top:12px')+'"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:'+(pourAthlete?17:16)+'px">Montre : semaine par semaine</h3><span class="tiny muted">8 semaines</span></div>';
+  if(!tot)return pourAthlete?'':debut+'<p class="small muted" style="margin:0">Aucune séance importée avec la FC sur 8 semaines.</p></div>';
+  var mF=Math.max.apply(null,w.map(function(x){return x.fc}).concat([1])), mU=Math.max.apply(null,w.map(function(x){return x.ua}).concat([1])), H=100;
+  var duo='<div class="bars sem mt-duo" style="height:'+(H+22)+'px">'+w.map(function(x){
+    var hf=x.fc>0?Math.max(5,Math.round(x.fc/mF*H)):3, hu=x.ua>0?Math.max(5,Math.round(x.ua/mU*H)):3;
+    return '<div class="bar-col"><div class="mt-paire"><div class="bar mt-bfc'+(x.fc>0?'':' empty')+'" style="height:'+hf+'px" title="Charge FC '+fmtN(x.fc)+'"></div><div class="bar mt-bua'+(x.ua>0?'':' empty')+'" style="height:'+hu+'px" title="Charge RPE '+fmtN(x.ua)+' UA"></div></div><span class="tiny muted">'+esc(fmtDate(x.start).slice(0,5))+'</span></div>'}).join('')+'</div>';
+  var z=bars(w.map(function(x){return {v:x.z45,start:x.start,cur:x.cur}}),70,function(x){return fmtDate(x.start).slice(0,5)},function(){return 'mt-bz'},function(x){return x.v+' min en Z4-Z5'},'sem');
+  var tab='<details class="montre-tours"><summary class="tiny blue-t">Chiffres semaine par semaine</summary><div class="tablebox" style="margin-top:6px"><table class="mt-tab"><thead><tr><th>Semaine</th><th style="text-align:right">Charge FC</th><th style="text-align:right">RPE (UA)</th><th style="text-align:right">Z4-Z5</th><th style="text-align:right">Montre</th></tr></thead><tbody>'+
+    w.slice().reverse().map(function(x){return '<tr><td>'+esc(fmtDate(x.start).slice(0,5))+(x.cur?' <span class="muted">•</span>':'')+'</td><td class="n">'+(x.nM?fmtN(x.fc):'–')+'</td><td class="n">'+(x.n?fmtN(x.ua):'–')+'</td><td class="n">'+(x.nM?x.z45+' min':'–')+'</td><td class="n">'+x.nM+' / '+x.n+'</td></tr>'}).join('')+'</tbody></table></div><div class="tiny muted" style="margin-top:4px">• semaine en cours. « Montre » : séances avec la FC / toutes les séances.</div></details>';
+  return debut+'<div class="tiny" style="font-weight:600">Charge FC et charge RPE</div>'+duo+
+    '<div class="legend"><span><span class="dot mt-bfc"></span>Charge FC (séances avec montre)</span><span><span class="dot mt-bua"></span>Charge RPE (toutes les séances)</span></div>'+
+    '<div class="tiny muted">Chaque charge a sa propre échelle : compare la forme des deux séries d\'une semaine à l\'autre, pas leurs hauteurs entre elles.</div>'+
+    '<div class="tiny" style="font-weight:600;margin-top:4px">Temps en Z4-Z5 (au-dessus de 80 % de la FC max, minutes)</div>'+z+tab+
+    '<div class="tiny muted">'+tot+' séance'+(tot>1?'s':'')+' avec la FC sur 8 semaines. Une semaine sans montre n\'a pas de charge FC : ce n\'est pas une semaine sans effort.</div></div>'}
 
 
 // ---------- rendu athlète
@@ -741,15 +788,18 @@ function progCard(s,open,pref,extra,moCoach){
   var ath=S.mode==='athlete'&&!S.invite, fait=num(s.rpe)!=null&&s.date<=key(today()), saisir=ath&&peutFinir(s), etat='';
   // montre : compte rendu de la séance (athlète si l'outil est sur « Athlète », préparateur toujours) et bouton d'import en bas de la séance
   var mo=ath?(voit('montre')?montreDe(S.mySeances,s):null):(moCoach||null), imp='';
-  if(saisir&&actif('montre')){var idf='fm-'+(++N_MONTRE);
-    imp='<label class="btn ghost full" for="'+idf+'" style="cursor:pointer">⌚ '+(mo?'Remplacer les données de ma montre':'Importer les données de ma montre (Garmin, Coros…)')+'</label><input id="'+idf+'" type="file" class="fichier-cache" data-prog="'+esc(idc)+'">'}
-  var cr=mo?'<div class="card stack montre-res" style="gap:4px"><span class="lab" style="margin:0">'+(ath?'Données de ta montre':'Données de la montre')+'</span>'+montreHtml(mo)+'</div>':'';
+  // séance déjà saisie : modifiable pendant 24 h seulement (16/12/2026) ; une séance que le préparateur a remplie lui-même reste complétable
+  var tr=ath&&fait?traceProg(s):null, ferme=!!(tr&&!modifiable(tr));
+  if(ferme)saisir=false;
+  if(saisir&&actif('montre'))imp='<button class="btn ghost full" data-act="montreChoisir" data-v="'+esc(idc)+'">⌚ '+(mo?'Remplacer les données de ma montre':'Importer les données de ma montre (Garmin, Coros…)')+'</button>'
+  var cr=mo?'<div class="card stack montre-res" style="gap:4px"><span class="lab" style="margin:0">'+(ath?'Données de ta montre':'Données de la montre')+'</span>'+montreDetail(mo,!ath&&num(s.duree)!=null&&num(s.rpe)!=null?load(s):null)+'</div>':'';
+  var modif=tr&&!ferme?'<div class="tiny muted">Modifiable jusqu\'à '+esc(finModif(tr))+'</div>':ferme?'<div class="tiny muted">Enregistrée il y a plus de 24 h : plus modifiable (ton préparateur peut la corriger).</div>':'';
   if(ath&&fait)etat='<div style="margin-top:6px"><span class="pill s-ok">✓ Faite · '+esc(s.duree)+' min · RPE '+esc(s.rpe)+' · '+fmtN(load(s))+' UA</span></div>';
   else if(saisir)etat='<div style="margin-top:6px"><span class="pill s-warn">À compléter : durée et RPE</span></div>';
   return '<details class="prog" data-id="'+esc(idc)+'"'+(open?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700">'+esc(fmtLong(d))+(avenir?' <span class="pill s-ok" style="margin-left:4px">À venir</span>':'')+'</div><div class="tiny muted">'+esc(s.titre||'Prépa physique')+(nbEx?' · '+nbEx+' exercice'+(nbEx>1?'s':''):'')+(s.duree&&!fait?' · '+esc(s.duree)+' min':'')+'</div>'+etat+(extra||'')+
    (blocs.length>1?'<div class="phases">'+blocs.map(function(b){var f=phase(b.titre);return '<span style="background:'+f.c+'">'+f.l+' · '+b.exos.length+'</span>'}).join('')+'</div>':'')+'</div>'+
    '<span class="blue-t" aria-hidden="true">▾</span></summary><div class="body"'+(open?'':' data-attente="1"')+'>'+(open?progCorps(s):'')+'</div>'+
-   ((saisir||nbEx||cr)?'<div class="fin-prog stack" style="gap:8px">'+cr+(saisir?'<button class="btn '+(fait?'ghost':'primary')+' full" data-act="finProg" data-v="'+esc(idc)+'">'+(fait?'Modifier ma durée et mon RPE':'✓ Séance finie : saisir durée et RPE')+'</button>':'')+imp+
+   ((saisir||nbEx||cr||modif)?'<div class="fin-prog stack" style="gap:8px">'+cr+(saisir?'<button class="btn '+(fait?'ghost':'primary')+' full" data-act="finProg" data-v="'+esc(idc)+'">'+(fait?'Modifier ma séance (durée, RPE…)':'✓ Séance finie : saisir durée et RPE')+'</button>':'')+modif+imp+
      (nbEx?'<button class="btn ghost full" data-act="pdfSeance" data-v="'+esc(idc)+'">'+I.pdf+'Télécharger la fiche (PDF)</button>':'')+'</div>':'')+'</details>';
 }
 I.pdf='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px;vertical-align:-3px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15l3 3 3-3"/></svg>';
@@ -954,7 +1004,10 @@ function peutFinir(s){var t=key(today()); return !!s&&s.date<=t&&s.date>=key(add
 function rangProg(s){var l=(S.programme||[]).filter(function(x){return x.date===s.date&&(x.titre||'')===(s.titre||'')}); return Math.max(1,l.indexOf(s)+1)}
 // séances du programme des 7 derniers jours (aujourd'hui compris) sans RPE : proposées en tête de « Saisir », et sur l'Accueil
 function progASaisir(){var t=key(today()), min=key(addDays(today(),-7)); return (S.programme||[]).filter(function(s){return s.date<=t&&s.date>=min&&num(s.rpe)==null}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0})}
-function finirProg(s){S.form={type:'Prépa physique',rpe:num(s.rpe)!=null?num(s.rpe):6,duree:s.duree||'',date:s.date,comment:'',intitule:'',choix:true,prog:{date:s.date,titre:s.titre||'Prépa physique',n:rangProg(s)}}; S.tab='seance'; render(); window.scrollTo(0,0)}
+function finirProg(s){var tr=num(s.rpe)!=null?traceProg(s):null, pg={date:s.date,titre:s.titre||'Prépa physique',n:rangProg(s)};
+  // déjà saisie : le formulaire reprend ce qui a été envoyé (commentaire, réponses en plus, montre)
+  if(tr&&modifiable(tr)){S.form=formEdition(tr,pg); S.form.type='Prépa physique'; S.form.duree=s.duree||S.form.duree; S.form.rpe=num(s.rpe); S.tab='seance'; render(); window.scrollTo(0,0); return}
+  S.form={type:'Prépa physique',rpe:num(s.rpe)!=null?num(s.rpe):6,duree:s.duree||'',date:s.date,comment:'',intitule:'',choix:true,prog:{date:s.date,titre:s.titre||'Prépa physique',n:rangProg(s)}}; S.tab='seance'; render(); window.scrollTo(0,0)}
 function quandProg(s){var k=key(today()); return s.date===k?'aujourd\'hui':s.date===key(addDays(today(),-1))?'hier':fmtLong(parseKey(s.date))}
 var CAND_PROG=[];
 function homeFinSeance(){if(S.invite)return ''; var l=progASaisir(); if(!l.length)return ''; var s=l[0]; CAND_PROG=l;
@@ -1280,11 +1333,12 @@ function planDetail(w,ci,avant,fini){
      '<div class="card stack" style="gap:10px"><h3 style="font-size:17px">C\'était une séance de ton programme ?</h3><p class="small muted" style="margin:0">Ta durée et ton RPE iront directement dans la séance écrite par ton préparateur.</p>'+
      cand.map(function(s,i){return '<button class="btn primary full" data-act="choixProg" data-v="'+i+'" style="justify-content:flex-start;text-align:left;height:auto;min-height:48px;padding:10px 14px"><span><b>'+esc(s.titre||'Prépa physique')+'</b><br><span class="tiny" style="opacity:.85">'+esc(quandProg(s))+'</span></span></button>'}).join('')+
      '<button class="btn ghost full" data-act="choixAutre">Autre séance (club, match, compétition…)</button></div></div>'}
-  var pg=f.prog;
+  var pg=f.prog, edit=!!f.editId;
   return '<div class="wrap stack">'+
-  '<div class="row">'+retour+'<h1 class="title" style="font-size:24px">'+(pg?'Fin de séance':'Nouvelle séance')+'</h1></div>'+
+  '<div class="row">'+retour+'<h1 class="title" style="font-size:24px">'+(edit?'Modifier la séance':pg?'Fin de séance':'Nouvelle séance')+'</h1></div>'+
+  (edit?'<div class="tiny muted">Modifiable jusqu\'à '+esc(finModif({id:f.editId}))+' (24 h après le 1er enregistrement).</div>':'')+
   (pg?'<div class="prog-lien stack" style="gap:6px"><div class="tiny muted">Séance de ton programme</div><div style="font-family:var(--display);font-weight:700">'+esc(pg.titre)+'</div><div class="small muted">'+esc(fmtLong(parseKey(pg.date)))+'</div>'+
-     '<div class="tiny muted">Ta durée et ton RPE seront écrits dans cette séance (une 2e saisie remplace la 1re).</div>'+'<div><button class="btn ghost" data-act="choixChanger" style="padding:5px 10px;font-size:12px">Ce n\'était pas cette séance</button></div></div>'
+     '<div class="tiny muted">Ta durée et ton RPE seront écrits dans cette séance'+(edit?' à la place des précédents.':' (modifiables ensuite pendant 24 h).')+'</div>'+(edit?'':'<div><button class="btn ghost" data-act="choixChanger" style="padding:5px 10px;font-size:12px">Ce n\'était pas cette séance</button></div>')+'</div>'
    :'<div><span class="lab">Type de séance</span><div class="chips">'+TYPES.map(function(t){return '<button class="chip" data-act="ftype" data-v="'+esc(t)+'" aria-pressed="'+(f.type===t)+'">'+esc(t)+'</button>'}).join('')+'</div></div>')+
   (pg?'<div><label class="lab" for="f-dur">Durée réelle de la séance (min)</label><input id="f-dur" type="number" inputmode="numeric" min="1" max="600" class="field" value="'+esc(f.duree)+'"></div>'
    :'<div class="two"><div><label class="lab" for="f-date">Date</label><input id="f-date" type="date" class="field" value="'+esc(f.date||key(today()))+'" max="'+key(today())+'"></div>'+
@@ -1300,7 +1354,8 @@ function planDetail(w,ci,avant,fini){
   (actif('ressenti')?echelle('plaisir','Plaisir pendant la séance (facultatif)','1 = aucun · 5 = énorme',1,5)+echelle('technique','Qualité technique ressentie (facultatif)','1 = très mauvaise · 5 = excellente',1,5):'')+
   (actif('video')?'<div><label class="lab" for="f-vid">Lien vers une vidéo (facultatif)</label><input id="f-vid" type="url" inputmode="url" autocapitalize="none" spellcheck="false" class="field" placeholder="https://…" value="'+esc(f.video||'')+'"></div>':'')+
   '<div><label class="lab" for="f-com">Commentaire (facultatif)</label><textarea id="f-com" class="field" placeholder="Sensations, douleur, contexte…">'+esc(f.comment)+'</textarea></div>'+
-  '<button class="btn primary full" data-act="saveSeance"'+(S.busy?' disabled':'')+'>'+(pg?'Enregistrer dans ma séance':'Enregistrer la séance')+'</button></div>';
+  '<button class="btn primary full" data-act="saveSeance"'+(S.busy?' disabled':'')+'>'+(edit?'Enregistrer les modifications':pg?'Enregistrer dans ma séance':'Enregistrer la séance')+'</button>'+
+  (edit?'<button class="btn ghost full" data-act="editAnnuler">Annuler</button>':'')+'</div>';
 }
 // échelle à boutons du formulaire de séance ; retoucher la valeur choisie l'efface (réponse facultative)
 // « nom » = le formulaire concerné dans S : form (séance), wform (wellness) ou mform (bilan mensuel)
@@ -1441,7 +1496,7 @@ function lireFit(buf){
   if(L<14||String.fromCharCode(v.getUint8(8),v.getUint8(9),v.getUint8(10),v.getUint8(11))!=='.FIT'){
     var deb=String.fromCharCode.apply(null,new Uint8Array(buf,0,Math.min(L,200)));
     throw new Error(/<\?xml|<gpx|<Training/i.test(deb)?'C\'est un fichier .gpx ou .tcx : exporte plutôt le fichier d\'origine (.fit).':'Ce fichier n\'est pas un fichier de montre (.fit).')}
-  var hl=v.getUint8(0), fin=Math.min(L,hl+v.getUint32(4,true)), p=hl, defs={}, out={marque:null,sessions:[],tours:[]};
+  var hl=v.getUint8(0), fin=Math.min(L,hl+v.getUint32(4,true)), p=hl, defs={}, out={marque:null,sessions:[],tours:[],fc:[]}, dernTs=null;
   var TAILLE=[1,1,1,2,2,4,4,1,4,8,1,2,4,1,8,8,8];
   var val=function(t,o,le,sz){var n=t&31, x; if(sz!==TAILLE[n])return null;
     switch(n){case 0:case 2:case 10:x=v.getUint8(o);break; case 1:x=v.getInt8(o);break; case 3:x=v.getInt16(o,le);break; case 4:case 11:x=v.getUint16(o,le);break;
@@ -1461,10 +1516,15 @@ function lireFit(buf){
       defs[loc]={g:g,le:le,ch:ch,dev:dev}; continue}
     else loc=h&15;
     var d=defs[loc]; if(!d)throw new Error('Fichier .fit abîmé ou incomplet.');
-    var utile=d.g===0||d.g===18||d.g===19, m={};
-    for(var k=0;k<d.ch.length;k++){var c=d.ch[k]; if(utile)m[c.n]=val(c.t,p,d.le,c.s); p+=c.s}
+    var utile=d.g===0||d.g===18||d.g===19, rec=d.g===20, m={};
+    // record (20) : SEULEMENT l'heure (253), la FC (3) et la vitesse (6, 73). Les champs de position (0, 1) ne sont jamais lus.
+    for(var k=0;k<d.ch.length;k++){var c=d.ch[k]; if(utile||c.n===253||(rec&&(c.n===3||c.n===6||c.n===73)))m[c.n]=val(c.t,p,d.le,c.s); p+=c.s}
     p+=d.dev;
+    // heure du message : champ 253, sinon heure compressée (5 bits) calée sur la dernière heure complète
+    var ts=m[253]; if(h&128&&dernTs!=null){var off=h&31; ts=dernTs-(dernTs&31)+off; if(off<(dernTs&31))ts+=32}
+    if(ts!=null)dernTs=ts;
     if(d.g===0){if(m[1]!=null&&out.marque==null)out.marque=m[1]} else if(d.g===18)out.sessions.push(m); else if(d.g===19)out.tours.push(m);
+    else if(rec&&m[3]&&ts!=null&&out.fc.length<200000){var vv=m[73]!=null?m[73]:m[6]; out.fc.push([ts,m[3],vv!=null?vv/1000:null])}   // [heure, FC, vitesse en m/s]
   }}}
 function dureeMs(sec){sec=Math.round(sec); var h=Math.floor(sec/3600), mn=Math.floor(sec%3600/60), s=sec%60; return (h?h+'h'+(mn<10?'0':''):'')+mn+'\''+(s<10?'0':'')+s}
 function allureTxt(sport,vit){var x=num(vit); if(!x)return ''; if(sport==='Natation')return dureeMs(360/x)+'/100 m'; if(RE_ALLURE.test(sport||''))return dureeMs(3600/x)+'/km'; return virg(x,1)+' km/h'}
@@ -1481,10 +1541,54 @@ function resumeFit(f){
   var r={src:MARQUES_FIT[f.marque]||'Montre', sport:sp, duree:Math.round(sec/6)/10, date:t0?key(new Date((t0+FIT_1970)*1000)):null};
   if(m>0)r.km=Math.round(m/10)/100; var dp=somme(S0,22); if(dp>0)r.dplus=dp;
   if(fcT)r.fcm=Math.round(fcN/fcT); if(fcx)r.fcx=fcx; if(vit)r.vit=Math.round(vit*10)/10;
+  var vx=0; S0.forEach(function(x){var y=x[125]||x[15]; if(y>vx)vx=y}); if(vx)r.vmax=Math.round(vx/1000*3.6*10)/10;
+  // FC enregistrée pendant la séance : moyenne / max recalculées si la montre ne les donne pas, courbe, zones
+  var fc=f.fc||[]; if(fc.length>=10){
+    if(!r.fcx)r.fcx=fc.reduce(function(a,x){return Math.max(a,x[1])},0);
+    if(!r.fcm){var sN=0, sT=0; for(var i=1;i<fc.length;i++){var dt=fc[i][0]-fc[i-1][0]; if(dt>0&&dt<=30){sN+=fc[i-1][1]*dt; sT+=dt}} if(sT)r.fcm=Math.round(sN/sT)}
+    r.courbe=courbeFC(fc);
+    var rc=recupFC(fc); if(rc!=null)r.frc=rc;
+    var dv=deriveFC(fc,sp); if(dv!=null)r.derive=dv}
   // tours (au moins 2) : « 3 · 5'00 · 1,00 km · 4'59/km · FC 152 · récup »
   if(T.length>1)r.tours=T.slice(0,60).map(function(x,i){var ts=(x[8]||x[7]||0)/1000, km=(x[9]||0)/100000, vv=x[110]||x[13]?(x[110]||x[13])/1000*3.6:(km&&ts?km/ts*3600:null), t=[i+1,dureeMs(ts)];
     if(km>=0.01)t.push(virg(km,2)+' km'); var a=allureTxt(sp,vv); if(a&&km>=0.01)t.push(a); if(x[15])t.push('FC '+x[15]); if(x[23]===1)t.push('récup'); return t.join(' · ')}).join(' | ');
+  r._fc=fc;   // gardé dans l'app le temps de l'import (calcul des zones), jamais envoyé
   return r}
+// courbe de FC réduite à 120 points au plus (moyenne de chaque tranche de temps) : « 92,95,101,… »
+function courbeFC(fc){var t0=fc[0][0], t1=fc[fc.length-1][0], n=Math.min(120,fc.length), pas=Math.max(1,(t1-t0)/n), out=[], s=0, c=0, b=0;
+  fc.forEach(function(x){var i=Math.min(n-1,Math.floor((x[0]-t0)/pas)); while(b<i){if(c)out.push(Math.round(s/c)); s=0; c=0; b++} s+=x[1]; c++});
+  if(c)out.push(Math.round(s/c)); return out.filter(function(x){return x>=30&&x<=250}).join(',')}
+// zones de FC d'Edwards (1993) : 50-60, 60-70, 70-80, 80-90, 90-100 % de la FC max, coefficients 1 à 5 ; charge = somme des minutes × coefficient
+// (méthode décrite dans Foster et al. 2001, PMID 11708692, et Shaw et al. 2020, doi:10.3389/fphys.2020.00480). Écarts de plus de 30 s (pauses) ignorés.
+function zonesFC(fc,ref){var z=[0,0,0,0,0];
+  for(var i=1;i<fc.length;i++){var dt=fc[i][0]-fc[i-1][0]; if(dt<=0||dt>30)continue; var p=fc[i-1][1]/ref; if(p<0.5)continue; z[Math.min(4,Math.floor((p-0.5)*10+1e-9))]+=dt}
+  var mn=z.map(function(x){return Math.round(x/6)/10});
+  return {zones:mn.join('|'), trimp:Math.round(mn.reduce(function(a,x,i){return a+x*(i+1)},0))}}
+// FC de récupération (16/12/2026 soir) : baisse de la FC 60 s après le pic de la séance (FC au pic − FC 60 s plus tard).
+// Seulement si la FC baisse vraiment (l'effort s'est arrêté) et sans trou d'enregistrement. Comparable seulement entre efforts semblables :
+// elle dépend de l'intensité et de la durée de l'effort qui précède et de la température (Daanen et al. 2012, doi:10.1123/ijspp.7.3.251),
+// et augmente aussi en cas de surmenage (Bellenger et al. 2016, doi:10.1007/s40279-016-0484-2) : jamais interprétée seule, aucun seuil.
+function recupFC(fc){var ip=0; for(var i=1;i<fc.length;i++)if(fc[i][1]>fc[ip][1])ip=i;
+  var t60=fc[ip][0]+60, j=ip; while(j+1<fc.length&&fc[j][0]<t60){if(fc[j+1][0]-fc[j][0]>15)return null; j++}
+  if(Math.abs(fc[j][0]-t60)>5)return null;
+  var b=fc[ip][1]-fc[j][1]; return b>=5?b:null}
+// dérive cardiaque (16/12/2026 soir) sur une sortie longue d'endurance (40 min actives au moins, choix de ma part) : rapport vitesse / FC
+// de la 2e moitié comparé à la 1re, les 10 premières minutes exclues (la dérive apparaît après 10-20 min d'effort prolongé :
+// Coyle et González-Alonso 2001, doi:10.1097/00003677-200104000-00009). Positive = la FC monte pour la même vitesse. Aucun seuil affiché.
+var SPORTS_DERIVE=/^(Course à pied|Marche|Randonnée|Vélo|Ski de fond|Aviron|Kayak|Pagaie|Roller)$/;
+function deriveFC(fc,sport){if(!SPORTS_DERIVE.test(sport||''))return null;
+  var pts=[], tot=0; for(var i=1;i<fc.length;i++){var dt=fc[i][0]-fc[i-1][0]; if(dt<=0||dt>30)continue; pts.push([tot,dt,fc[i-1][1],fc[i-1][2]]); tot+=dt}
+  if(tot<2400)return null;
+  var avecV=pts.filter(function(x){return x[3]!=null&&x[3]>0.5}).length; if(avecV<pts.length*0.8)return null;   // vitesse absente ou à l'arrêt trop souvent
+  var mi=600+(tot-600)/2, h=[[0,0,0],[0,0,0]];
+  pts.forEach(function(x){if(x[0]<600||x[3]==null||x[3]<=0.5)return; var k=x[0]<mi?0:1; h[k][0]+=x[3]*x[1]; h[k][1]+=x[2]*x[1]; h[k][2]+=x[1]});
+  if(h[0][2]<300||h[1][2]<300)return null;
+  var ef1=(h[0][0]/h[0][2])/(h[0][1]/h[0][2]), ef2=(h[1][0]/h[1][2])/(h[1][1]/h[1][2]);
+  return Math.round((ef1-ef2)/ef1*1000)/10}
+// FC max de référence : réglage du préparateur (FC max d'un test), sinon la plus haute FC enregistrée par la montre de l'athlète (séances importées + ce fichier)
+function fcReference(fcxFichier){var r=num((S.reglages||{}).fc_max); if(r&&r>=120)return {v:r,src:'reglage'};
+  var m=num(fcxFichier)||0; (S.mySeances||[]).forEach(function(s){var x=s.montre&&num(s.montre.fcx); if(x&&x>m&&x<=240)m=x});
+  return m>=120?{v:m,src:'mesuree'}:null}
 // .zip de Garmin Connect : on y prend le 1er fichier .fit (décompressé par le navigateur, sans bibliothèque)
 function fitDuZip(buf){
   var v=new DataView(buf), L=buf.byteLength, e=-1;
@@ -1507,9 +1611,24 @@ function lireFichierMontre(file){
   var lu=file.arrayBuffer?file.arrayBuffer():new Promise(function(ok,ko){var r=new FileReader(); r.onload=function(){ok(r.result)}; r.onerror=function(){ko(new Error('Fichier illisible.'))}; r.readAsArrayBuffer(file)});
   return lu.then(function(buf){return buf.byteLength>4&&new DataView(buf).getUint32(0,true)===0x04034b50?fitDuZip(buf):buf})
     .then(function(buf){return resumeFit(lireFit(buf))})}
+// 16/12/2026 soir : « j'ai dû cliquer plusieurs fois sur le fichier avant qu'il soit intégré ». Cause : ouvrir le sélecteur de fichiers fait
+// perdre le premier plan à l'app ; au retour, la mise à jour automatique (majAuRetour) redessinait l'écran et le champ fichier qui recevait
+// le choix n'existait plus. Désormais un SEUL champ fichier, hors de l'écran redessiné, et pas de mise à jour pendant le choix.
+var CHOIX_FICHIER=0, CIBLE_MONTRE='';
+var FICHIER_MONTRE=document.createElement('input'); FICHIER_MONTRE.type='file'; FICHIER_MONTRE.className='fichier-cache'; FICHIER_MONTRE.id='fichier-montre';
+FICHIER_MONTRE.setAttribute('aria-hidden','true'); FICHIER_MONTRE.tabIndex=-1; document.body.appendChild(FICHIER_MONTRE);
+FICHIER_MONTRE.addEventListener('change',function(){var fi=FICHIER_MONTRE.files&&FICHIER_MONTRE.files[0], c=CIBLE_MONTRE; CHOIX_FICHIER=0;
+  if(!fi)return; FICHIER_MONTRE.value='';   // le même fichier pourra être rechoisi
+  // depuis le bas d'une séance programmée : on ouvre sa fin de séance (durée, RPE) avec les données de la montre déjà remplies
+  if(c){var sp=SEANCES_PROG[c]; if(sp)finirProg(sp)}
+  importerMontre(fi)});
+function choisirFichierMontre(cible){if(S.montreLit)return; CIBLE_MONTRE=cible||''; CHOIX_FICHIER=Date.now(); FICHIER_MONTRE.value=''; FICHIER_MONTRE.click()}
 function importerMontre(file){
   S.montreErr=''; S.montreLit=true; render();
-  lireFichierMontre(file).then(function(m){var f=S.form; S.montreLit=false; f.montre=m;
+  lireFichierMontre(file).then(function(m){var f=S.form; S.montreLit=false;
+    var fc=m._fc||[]; delete m._fc;
+    var ref=fc.length>=10?fcReference(m.fcx):null; if(ref){var z=zonesFC(fc,ref.v); m.zones=z.zones; m.trimp=z.trimp; m.fcref=ref.v}
+    f.montre=m;
     if(m.duree>=1)f.duree=Math.round(m.duree);
     if(!f.prog&&m.date&&m.date<=key(today()))f.date=m.date;
     render(); toast('Séance de la montre importée : vérifie la durée, puis donne ton RPE')})
@@ -1517,16 +1636,69 @@ function importerMontre(file){
 // une ligne de résumé (+ tours repliés), dans la fiche préparateur et dans les séances de l'athlète
 function montreLigne(m){var t=[m.src+(m.sport?' · '+m.sport:'')]; if(num(m.duree))t.push(dureeMs(num(m.duree)*60)); if(num(m.km))t.push(virg(num(m.km),2)+' km'); if(num(m.dplus))t.push('D+ '+num(m.dplus)+' m');
   if(num(m.fcm))t.push('FC moy '+num(m.fcm)+(num(m.fcx)?' · max '+num(m.fcx):'')); else if(num(m.fcx))t.push('FC max '+num(m.fcx)); var a=allureTxt(m.sport,m.vit); if(a)t.push(a); return t.join(' · ')}
-function montreHtml(m,id){if(!m||!m.src)return ''; var tr=String(m.tours||'').split(' | ').filter(function(x){return x});
-  return '<div class="montre-l"><div class="tiny"><b>⌚ '+esc(montreLigne(m))+'</b></div>'+(tr.length?'<details class="montre-tours"'+(id?' data-id="mt-'+esc(id)+'"':'')+'><summary class="tiny blue-t">Détail des tours ('+tr.length+')</summary><div class="tiny muted" style="margin-top:4px">'+tr.map(esc).join('<br>')+'</div></details>':'')+'</div>'}
+// dans une liste de séances : une ligne de résumé, et tout le détail (zones, courbe, tours) replié dessous
+function montreHtml(m,id,ua){if(!m||!m.src)return '';
+  var riche=m.zones||m.courbe||m.tours||num(m.vmax)||num(m.trimp)||num(m.frc)||num(m.derive)!=null;
+  return '<div class="montre-l"><div class="tiny"><b>⌚ '+esc(montreLigne(m))+'</b></div>'+(riche?'<details class="montre-tours"'+(id?' data-id="mt-'+esc(id)+'"':'')+'><summary class="tiny blue-t">Détail de la montre</summary><div style="margin-top:6px">'+montreDetail(m,ua)+'</div></details>':'')+'</div>'}
+// compte rendu complet d'une séance de montre (16/12/2026 soir) : chiffres clés, temps par zone de FC, courbe de FC, tours.
+// ua = charge RPE de la séance, montrée à côté de la charge FC dans la vue préparateur (échelles différentes : pas de rapport calculé)
+var ZONES_FC=[['Z1','50-60 %','récupération'],['Z2','60-70 %','endurance facile'],['Z3','70-80 %','endurance active'],['Z4','80-90 %','seuil'],['Z5','90-100 %','très intense']];
+function montreDetail(m,ua){if(!m||!m.src)return '';
+  var t=[], cel=function(v,l){t.push('<div class="mt-k"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>')};
+  if(num(m.duree))cel(dureeMs(num(m.duree)*60),'durée');
+  if(num(m.km))cel(virg(num(m.km),2)+' km','distance');
+  if(num(m.dplus))cel(num(m.dplus)+' m','dénivelé +');
+  if(num(m.vit)){if(RE_ALLURE.test(m.sport||'')||m.sport==='Natation')cel(allureTxt(m.sport,m.vit),'allure moy.'); else cel(virg(num(m.vit),1)+' km/h','vitesse moy.')}
+  if(num(m.vmax)&&!RE_ALLURE.test(m.sport||'')&&m.sport!=='Natation')cel(virg(num(m.vmax),1)+' km/h','vitesse max');
+  if(num(m.fcm))cel(num(m.fcm)+' bpm','FC moyenne');
+  if(num(m.fcx))cel(num(m.fcx)+' bpm','FC pic');
+  if(num(m.fcm)&&num(m.fcref))cel(Math.round(num(m.fcm)/num(m.fcref)*100)+' %','FC moy. / FC max');
+  if(num(m.trimp)!=null&&m.zones)cel(String(num(m.trimp)),'charge FC');
+  if(ua!=null)cel(fmtN(ua)+' UA','charge RPE');
+  if(num(m.frc))cel('−'+num(m.frc)+' bpm','FC récup. 1 min');
+  if(num(m.derive)!=null)cel((num(m.derive)>0?'+':'')+virg(num(m.derive),1)+' %','dérive cardiaque');
+  var h='<div class="tiny muted" style="margin-bottom:6px">'+esc(m.src+(m.sport?' · '+m.sport:''))+'</div><div class="mt-grille">'+t.join('')+'</div>';
+  var notes=[];
+  if(num(m.frc))notes.push('<b>FC récup. 1 min</b> : baisse de la FC dans la minute qui suit le pic de la séance. À comparer seulement entre efforts semblables (même test, même intensité) : elle dépend de l\'effort qui précède et de la chaleur, et ne dit pas seule si la forme monte ou si la fatigue s\'installe.');
+  if(num(m.derive)!=null)notes.push('<b>Dérive cardiaque</b> : rapport vitesse / FC de la 2e moitié de la sortie comparé à la 1re (10 premières minutes exclues). Positive = la FC monte pour la même vitesse (chaleur, hydratation, fatigue, ou allure qui baisse en côte). À comparer entre sorties semblables.');
+  if(notes.length)h+='<div class="tiny muted" style="margin-top:6px">'+notes.join('<br>')+'</div>';
+  // temps par zone : barre empilée + minutes et part de chaque zone
+  var z=String(m.zones||'').split('|').map(Number);
+  if(z.length===5&&z.every(function(x){return x>=0})){var tot=z.reduce(function(a,x){return a+x},0);
+    if(tot>0)h+='<div class="mt-titre">Temps dans chaque zone de FC</div><div class="mt-barre" role="img" aria-label="Temps par zone de FC">'+z.map(function(x,i){return x>0?'<span class="z'+(i+1)+'" style="flex:'+x+'"></span>':''}).join('')+'</div>'+
+      '<div class="mt-zones">'+z.map(function(x,i){var p=Math.round(x/tot*100); return '<div><i class="z'+(i+1)+'"></i><b>'+ZONES_FC[i][0]+'</b> <span class="muted">'+ZONES_FC[i][1]+' · '+ZONES_FC[i][2]+'</span><span class="mt-v">'+(x>=1?Math.round(x):virg(x,1))+' min · '+p+' %</span></div>'}).join('')+'</div>'+
+      '<div class="tiny muted">Zones calculées sur une FC max de '+esc(num(m.fcref))+' bpm. Temps sous 50 % non compté. Charge FC : minutes de chaque zone × 1 à 5 (méthode d\'Edwards).</div>'}
+  if(m.courbe)h+=courbeHtml(m.courbe,num(m.fcref),num(m.duree));
+  var tr=String(m.tours||'').split(' | ').filter(function(x){return x});
+  if(tr.length)h+='<div class="mt-titre">Tours ('+tr.length+')</div><div class="tiny muted">'+tr.map(esc).join('<br>')+'</div>';
+  return h}
+// courbe de FC (SVG), avec les bandes des zones en fond si la FC max est connue
+function courbeHtml(c,ref,duree){var v=String(c).split(',').map(Number).filter(function(x){return x>=30&&x<=250}); if(v.length<2)return '';
+  var mn=Math.min.apply(null,v), mx=Math.max.apply(null,v), bas=Math.max(30,Math.floor((mn-5)/10)*10), haut=Math.ceil((mx+5)/10)*10, W=300, H=90;
+  var y=function(b){return Math.round((H-(b-bas)/(haut-bas)*H)*10)/10}, pts=v.map(function(b,i){return Math.round(i/(v.length-1)*W*10)/10+','+y(b)}).join(' ');
+  var bandes=''; if(ref)for(var i=0;i<5;i++){var a=ref*(0.5+i*0.1), b2=ref*(0.6+i*0.1); if(b2<=bas||a>=haut)continue; var ya=y(Math.min(b2,haut)), yb=y(Math.max(a,bas)); bandes+='<rect class="z'+(i+1)+'" x="0" y="'+ya+'" width="'+W+'" height="'+Math.max(0,yb-ya)+'" opacity=".16"/>'}
+  return '<div class="mt-titre">Fréquence cardiaque pendant la séance</div><svg class="mt-courbe" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Courbe de fréquence cardiaque, de '+mn+' à '+mx+' bpm">'+bandes+
+    '<polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'+
+    '<div class="row between tiny muted"><span>'+haut+' bpm en haut · '+bas+' en bas</span><span>'+(duree?dureeMs(duree*60):'')+'</span></div>'}
+// ---------- modifier une séance déjà enregistrée : possible pendant 24 h (16/12/2026, même limite que le serveur)
+var HEURES_MODIF=24;
+function idHeure(id){var m=/^APP-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(String(id||'')); return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():null}
+function modifiable(s){var t=s&&!s.routine?idHeure(s.id):null; return t!=null&&Date.now()-t<HEURES_MODIF*3600000}
+function finModif(s){var d=new Date(idHeure(s.id)+HEURES_MODIF*3600000), auj=today(); return (key(d)===key(auj)?'aujourd\'hui':key(d)===key(addDays(auj,1))?'demain':fmtDate(d))+' '+pad(d.getHours())+'h'+pad(d.getMinutes())}
+// trace de la fin de séance saisie par l'athlète pour une séance de son programme (rattachée à la séance par le serveur)
+function traceProg(s){var l=(S.mySeances||[]).filter(function(x){return x.saisi&&x.date===s.date}); return l.filter(function(x){return String(x.intitule||'')===String(s.titre||'')})[0]||(l.length===1?l[0]:null)}
+// formulaire Saisir rempli avec la séance à modifier
+function formEdition(s,pg){var f={type:s.type||'Autre',rpe:num(s.rpe)!=null?num(s.rpe):6,duree:s.duree==null?'':s.duree,date:s.date,comment:s.comment||'',intitule:'',choix:true,edit:pg?null:s.id,editId:s.id};
+  ['plaisir','technique','rpeResp','rpeMusc','video'].forEach(function(k){if(s[k]!=null)f[k]=s[k]});
+  if(s.montre){f.montre=JSON.parse(JSON.stringify(s.montre)); f.montreAvant=true}
+  if(pg)f.prog=pg; return f}
 function montreForm(f){var m=f.montre;
   if(m)return '<div class="card stack montre-res" style="gap:6px"><div class="row between" style="gap:8px"><span class="lab" style="margin:0">Importé de la montre</span><button class="btn ghost" style="height:32px;padding:0 10px;font-size:12px" data-act="montreRetirer">Retirer</button></div>'+
-    montreHtml(m)+(f.prog&&m.date&&m.date!==f.prog.date?'<div class="tiny" style="color:var(--f-warn)">Ce fichier date du '+esc(fmtDate(parseKey(m.date)))+', la séance du '+esc(fmtDate(parseKey(f.prog.date)))+' : vérifie que c\'est bien elle.</div>':'')+
+    montreDetail(m)+(f.prog&&m.date&&m.date!==f.prog.date?'<div class="tiny" style="color:var(--f-warn)">Ce fichier date du '+esc(fmtDate(parseKey(m.date)))+', la séance du '+esc(fmtDate(parseKey(f.prog.date)))+' : vérifie que c\'est bien elle.</div>':'')+
     '<div class="tiny muted">Durée remplie avec le temps chrono de la montre (pauses exclues) : corrige-la si besoin.</div></div>';
-  return '<div><label class="btn ghost full" for="f-montre" style="cursor:pointer">'+(S.montreLit?'Lecture du fichier…':'⌚ Importer depuis ma montre (Garmin, Coros…)')+'</label>'+
-    '<input id="f-montre" type="file" class="fichier-cache"'+(S.montreLit?' disabled':'')+'>'+
+  return '<div><button class="btn ghost full" data-act="montreChoisir" data-v=""'+(S.montreLit?' disabled':'')+'>'+(S.montreLit?'Lecture du fichier…':'⌚ Importer depuis ma montre (Garmin, Coros…)')+'</button>'+
     (S.montreErr?'<div class="notice" style="margin-top:8px">'+esc(S.montreErr)+'</div>':'')+
-    '<p class="tiny muted" style="margin:6px 0 0">Fichier .fit exporté de ta montre (ou le .zip de Garmin Connect). Il est lu sur ton appareil : seuls la durée, la distance, le dénivelé, la fréquence cardiaque et les tours sont envoyés, jamais ton parcours GPS.</p></div>'}
+    '<p class="tiny muted" style="margin:6px 0 0">Fichier .fit exporté de ta montre (ou le .zip de Garmin Connect). Il est lu sur ton appareil : seuls la durée, la distance, le dénivelé, les vitesses, la fréquence cardiaque (moyenne, max, courbe, zones) et les tours sont envoyés, jamais ton parcours GPS. Apple Watch : passe par une app qui exporte en .fit (ex. HealthFit).</p></div>'}
 function homeWellness(ws){
   var E=wEtat(), hd='<div class="row between"><h3 style="font-size:17px">Wellness du jour</h3>';
   if(E.st==='corr') return '<div class="card">'+hd+'<span class="pill s-ok">Fait</span></div><p class="small muted" style="margin:8px 0 12px">Score '+ws+'/25. Correction possible jusqu\'à '+hhmm(E.fin)+', ensuite il sera verrouillé.</p><button class="btn ghost" data-act="tab" data-v="wellness">Corriger</button></div>';
@@ -1561,13 +1733,15 @@ function athProgress(){
       '<div class="legend"><span><span class="dot" style="background:var(--accent)"></span>Semaine en cours</span><span><span class="dot" style="background:var(--bar-past)"></span>Semaines passées</span></div></div>'
     : '<div class="card stack" style="gap:14px"><div class="row between"><h3 style="font-size:17px">Score wellness</h3><span class="tiny muted">14 jours, sur 25</span></div>'+bars(wl,110,function(x){return DL[x.d.getDay()]},function(){return ''},function(x){return x.v?x.v+' / 25':'non saisi'})+'</div>';
   // outils réglés sur « Athlète » par le préparateur : rien n'apparaît sinon
-  chart+= S.progTab==='charge' ? (voit('types')?sur('Charge par type de séance',function(){return typesCard(S.mySeances,true)}):'') : (voit('sommeil')?sur('Sommeil',function(){return sommeilCard(S.myWellness,num((S.reglages||{}).sommeil_h)||8,true)}):'');
+  chart+= S.progTab==='charge' ? (voit('types')?sur('Charge par type de séance',function(){return typesCard(S.mySeances,true)}):'')+(voit('montre')?sur('Montre : semaine par semaine',function(){return montreSemCard(S.mySeances,true)}):'') : (voit('sommeil')?sur('Sommeil',function(){return sommeilCard(S.myWellness,num((S.reglages||{}).sommeil_h)||8,true)}):'');
   return '<div class="wrap stack"><h1 class="title">'+(S.invite?'Progrès':'Mes progrès')+'</h1>'+
   (S.invite?'':'<div class="seg"><button data-act="ptab" data-v="charge" aria-pressed="'+(S.progTab==='charge')+'">Charge</button><button data-act="ptab" data-v="wellness" aria-pressed="'+(S.progTab==='wellness')+'">Wellness</button></div>')+chart+
   '<div class="row" style="gap:10px;align-items:center"><span class="tiny muted">Version '+VERSION+' · script '+esc(S.vs||'ancien')+(S.vs!==SCRIPT_MIN?' <b style="color:var(--alert-bg)">(script pas à jour : Déployer &gt; Nouvelle version)</b>':'')+(S.chrono?' · page '+(S.chrono.page/1000).toFixed(1)+' s · données '+(S.chrono.total/1000).toFixed(1)+' s (Sheet '+(S.chrono.serveur/1000).toFixed(1)+' s'+(S.chrono.memoire==null?'':', mémoire : '+(S.chrono.memoire?'oui':'non'))+')'+
     (S.chrono.etapes?' · '+Object.keys(S.chrono.etapes).map(function(k){return k+' '+(S.chrono.etapes[k]/1000).toFixed(1)}).join(' / '):''):'')+'</span></div><h3 style="font-size:17px">Dernières séances</h3><div class="list">'+(recent.length?recent.map(function(s){var plus=(voit('ressenti')||voit('rpe2'))?plusSeance(s):'', vid=lienVideo(s), nv=s.id&&s.retour&&!lus[cleRetour(s)];
       return '<div class="item" style="flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:600">'+esc(s.intitule||s.type)+'</div><div class="tiny muted">'+esc(fmtDate(parseKey(s.date)))+' · '+esc(s.type)+' · '+esc(s.duree)+' min, RPE '+esc(s.rpe)+'</div>'+
-        (plus?'<div class="tiny muted">'+esc(plus)+'</div>':'')+(vid?'<div class="tiny">'+vid+'</div>':'')+(voit('montre')?montreHtml(s.montre,s.id):'')+'</div><span class="blue-t" style="font-family:var(--display);font-weight:800">'+fmtN(load(s))+' UA</span>'+
+        (plus?'<div class="tiny muted">'+esc(plus)+'</div>':'')+(vid?'<div class="tiny">'+vid+'</div>':'')+(voit('montre')?montreHtml(s.montre,s.id):'')+
+        (!S.invite&&modifiable(s)?'<div style="margin-top:6px"><button class="btn ghost" style="height:32px;padding:0 12px;font-size:12px" data-act="editSeance" data-v="'+esc(s.id)+'">Modifier</button> <span class="tiny muted">jusqu\'à '+esc(finModif(s))+'</span></div>':'')+
+        '</div><span class="blue-t" style="font-family:var(--display);font-weight:800">'+fmtN(load(s))+' UA</span>'+
         (s.retour?'<div class="retour"><div class="tiny" style="font-weight:600">Retour de ton préparateur'+(nv?' <span class="pill s-ok" style="font-size:11px;padding:1px 7px">Nouveau</span>':'')+'</div><div class="small" style="white-space:pre-wrap">'+esc(s.retour)+'</div></div>':'')+'</div>'}).join(''):'<p class="muted">Aucune séance pour l\'instant. Ajoute la première depuis l\'onglet Séance.</p>')+'</div>'+
   '<div class="signature" role="img" aria-label="GnB Performance"><i class="lg-plein"></i></div></div>';
 }
@@ -1633,6 +1807,7 @@ function detail(r){
   '<div class="small muted">EWMA aiguë '+fmtN(m.acute)+' · chronique '+fmtN(m.chronic)+(outilDe(r.id,'monotonie')==='off'?'':' · monotonie '+(m.mono==null?'–':m.mono.toFixed(2)))+'</div></div>'+
   '<div class="card stack" style="gap:10px"><h3 style="font-size:16px">Dernières séances</h3>'+(recent.length?recent.map(function(s){return '<div class="row between small"><span>'+esc(fmtDate(parseKey(s.date)))+' · '+esc(s.intitule||s.type)+'</span><b class="blue-t">'+fmtN(load(s))+'</b></div>'}).join(''):'<span class="small muted">Aucune séance.</span>')+
   '</div></div>'+sur('Séances saisies dans l\'app',function(){return seancesAppCard(r)})+
+  (outilDe(r.id,'montre')==='off'?'':sur('Montre : semaine par semaine',function(){return montreSemCard(r.se,false)}))+
   (outilDe(r.id,'types')==='off'?'':sur('Charge par type de séance',function(){return typesCard(r.se,false)}))+
   sur('Wellness',function(){return wellnessCard(r)})+
   (outilDe(r.id,'sommeil')==='off'?'':sur('Sommeil',function(){return sommeilCard(r.we,paramDe(r.id,'sommeil_h',8),false)}))+
@@ -1712,7 +1887,7 @@ function seancesAppCard(r){
    l.map(function(s){var plus=plusSeance(s), vid=lienVideo(s), enCours=ed&&ed.id===s.id&&ed.athId===r.id;
      return '<div class="seance-app"><div class="row between small" style="gap:10px"><span style="font-weight:600">'+esc(fmtDate(parseKey(s.date)))+' · '+esc(s.type||'Séance')+'</span><b class="blue-t" style="white-space:nowrap">'+fmtN(load(s))+' UA</b></div>'+
        '<div class="tiny muted">'+esc(s.duree)+' min · RPE '+esc(s.rpe)+(plus?' · '+esc(plus):'')+'</div>'+
-       montreHtml(s.montre,'c-'+s.id)+
+       montreHtml(s.montre,'c-'+s.id,num(s.duree)!=null&&num(s.rpe)!=null?load(s):null)+
        (s.comment?'<div class="small" style="white-space:pre-wrap">« '+esc(s.comment)+' »</div>':'')+(vid?'<div class="small">'+vid+'</div>':'')+
        (ret==='off'?'':enCours?
          '<div class="stack" style="gap:8px;margin-top:6px"><label class="lab" for="rt-texte" style="margin:0">'+(ret==='athlete'?'Ton retour (l\'athlète le lira)':'Ta note privée')+'</label>'+
@@ -1777,7 +1952,9 @@ function outilsSection(r){
 function reglageOutil(athId,t,v){
   if(!t.param||v==='off')return ''; var p=t.param, pas=p.pas||1, pv=paramDe(athId,p.id,p.defaut);
   var btn=function(val,lab,nom){return '<button class="btn ghost" data-act="param" data-a="'+esc(athId)+'" data-k="'+esc(p.id)+'" data-v="'+val+'"'+(val<p.min||val>p.max?' disabled':'')+' aria-label="'+nom+'">'+lab+'</button>'};
-  return '<div class="reglage"><span class="small">'+esc(p.nom)+' : <b>'+virg(pv,1).replace(',0','')+'</b></span>'+btn(pv-pas,'−','Diminuer')+btn(pv+pas,'+','Augmenter')+'</div>'}
+  // réglage avec une valeur « automatique » (0) : + passe directement à une valeur réaliste, − sous le minimum revient à automatique (FC max)
+  var moins=pv-pas, plus=pv+pas; if(p.auto!=null){if(!pv){plus=p.auto; moins=-1} else if(moins<(p.vmin||0))moins=0}
+  return '<div class="reglage"><span class="small">'+esc(p.nom)+' : <b>'+(p.auto!=null&&!pv?'automatique':virg(pv,1).replace(',0',''))+'</b></span>'+btn(moins,'−','Diminuer')+btn(plus,'+','Augmenter')+'</div>'}
 // enregistre tout de suite (affichage immédiat, puis confirmation du Sheet)
 function majOutils(athId,vals){
   var ro=S.roster; if(!ro)return; ro.outils=ro.outils||{}; var o=ro.outils[athId]=ro.outils[athId]||{valeurs:{},cases:{}}, avant=JSON.stringify(o); o.cases=o.cases||{}; o.valeurs=o.valeurs||{};
@@ -1884,6 +2061,8 @@ var DERNIERE_SYNC=0;
 // (l'app installée sur l'écran d'accueil reste souvent ouverte en arrière-plan : sans ça, elle montrait les données de la dernière ouverture)
 function majAuRetour(){
   if(S.busy||S.maj||(S.mode!=='athlete'&&S.mode!=='coach'))return;
+  if(CHOIX_FICHIER&&Date.now()-CHOIX_FICHIER<180000)return;   // retour du sélecteur de fichiers de la montre : pas de mise à jour (elle effacerait le choix)
+  if(S.tab==='seance'&&S.mode==='athlete')return;   // formulaire de séance ouvert : on ne le redessine pas sous ses doigts
   var c=stored('suivi_code'); if(!c||Date.now()-DERNIERE_SYNC<20000)return;
   DERNIERE_SYNC=Date.now(); doLogin(c,true);
 }
@@ -1990,17 +2169,14 @@ function loadCoach(){return call('getCoachData',[PARAMS.c]).then(function(d){S.r
 // fermer un mois referme aussi toutes les séances ouvertes dedans (on les retrouve fermées en revenant)
 // photo qui ne charge pas : 2e adresse Drive, puis lien de secours (écouteur global : le script est isolé, un onerror="…" ne le verrait pas)
 app.addEventListener('error',function(e){var t=e.target; if(t&&t.tagName==='IMG'&&t.classList.contains('ph'))photoErr(t)},true);
-// fichier de montre choisi dans le formulaire de séance
-app.addEventListener('change',function(e){var t=e.target; if(!t||!t.files||!t.files[0])return;
-  if(t.id==='f-montre')importerMontre(t.files[0]);
-  // depuis le bas d'une séance programmée : on ouvre sa fin de séance (durée, RPE) avec les données de la montre déjà remplies
-  else if(t.getAttribute('data-prog')){var sp=SEANCES_PROG[t.getAttribute('data-prog')], fi=t.files[0]; if(sp){finirProg(sp); importerMontre(fi)}}});
 app.addEventListener('toggle',function(e){var d=e.target; if(!d||!d.matches)return;
   if(d.matches('details.mois')&&!d.open){d.querySelectorAll('details.prog[open]').forEach(function(x){x.open=false})}
   else if(d.matches('details.prog')&&d.open)remplirSeance(d)},true);
 app.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]'); if(!b)return; var a=b.getAttribute('data-act'), v=b.getAttribute('data-v');
-  if(a==='tab'){S.tab=v; S.planDetail=false; S.toutesSeances=false; window.scrollTo(0,0); render()}
+  if(a==='tab'){if(S.form&&S.form.editId&&v!=='seance')S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''};   // modification abandonnée
+    S.tab=v; S.planDetail=false; S.toutesSeances=false; window.scrollTo(0,0); render()}
+  else if(a==='editAnnuler'){var pga=S.form&&S.form.prog; S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''}; S.tab=pga?'prog':'progres'; window.scrollTo(0,0); render()}
   else if(a==='toutesSeances'){S.toutesSeances=v==='1'; render(); window.scrollTo(0,0)}
   else if(a==='actu'){var c0=stored('suivi_code'); if(c0&&!S.maj){S.demandeMaj=true; DERNIERE_SYNC=Date.now(); doLogin(c0,true)}}
   else if(a==='planDetail'){S.planDetail=v==='1'; render(); window.scrollTo(0,0)}
@@ -2040,6 +2216,11 @@ app.addEventListener('click',function(e){
   else if(a==='rtAnnuler'){S.rtForm=null; render()}
   else if(a==='choixProg'){var sc2=CAND_PROG[+v]; if(sc2)finirProg(sc2)}
   else if(a==='montreRetirer'){delete S.form.montre; S.montreErr=''; render()}
+  else if(a==='montreChoisir'){if(!b.disabled)choisirFichierMontre(v)}
+  // modifier une séance « en plus » enregistrée il y a moins de 24 h (les séances du programme passent par finProg)
+  else if(a==='editSeance'){var se=(S.mySeances||[]).filter(function(x){return x.id===v})[0]; if(!se)return; if(!modifiable(se)){toast('Enregistrée il y a plus de 24 h : plus modifiable.'); render(); return}
+    if(se.saisi){var pp=(S.programme||[]).filter(function(x){return x.date===se.date&&String(x.titre||'')===String(se.intitule||'')})[0]; if(pp){finirProg(pp); return}}
+    S.form=formEdition(se); S.montreErr=''; S.tab='seance'; render(); window.scrollTo(0,0)}
   else if(a==='choixAutre'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:'',choix:true}; render()}
   else if(a==='choixChanger'){S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''}; render(); window.scrollTo(0,0)}
   else if(a==='login'){var v=(document.getElementById('lg-code')||{}).value||''; v=v.trim(); if(!v){toast('Entre ton code.');return} doLogin(v,false)}
@@ -2088,10 +2269,13 @@ function saveSeance(){
   if(actif('rpe2')){doc.rpeResp=f.rpeResp==null?'':f.rpeResp; doc.rpeMusc=f.rpeMusc==null?'':f.rpeMusc}
   if(actif('ressenti')){doc.plaisir=f.plaisir==null?'':f.plaisir; doc.technique=f.technique==null?'':f.technique}
   if(actif('video'))doc.video=vid;
-  if(actif('montre')&&f.montre){var mo={}; ['src','sport','duree','km','dplus','fcm','fcx','vit','tours'].forEach(function(k){if(f.montre[k]!=null)mo[k]=f.montre[k]}); doc.montre=mo}
+  if(actif('montre')&&f.montre){var mo={}; ['src','sport','duree','km','dplus','fcm','fcx','vit','tours','vmax','zones','trimp','fcref','courbe','frc','derive'].forEach(function(k){if(f.montre[k]!=null)mo[k]=f.montre[k]}); doc.montre=mo}
+  else if(actif('montre')&&f.montreAvant)doc.montre=null;   // modification : données de la montre retirées
+  var ed=f.edit&&!pg;
+  if(ed&&f.editId&&!modifiable({id:f.editId})){toast('Enregistrée il y a plus de 24 h : plus modifiable.');return}
   S.busy=true; render();
-  call(pg?'saveSeanceProgrammee':'saveSeance',[PARAMS.a,PARAMS.k,doc])
-  .then(function(data){setAth(data); S.busy=false; S.montreErr=''; S.form={type:pg?'Entraînement club':f.type,rpe:6,duree:60,date:null,comment:'',intitule:''}; S.tab='home'; render(); toast((pg?'Enregistré dans ta séance : ':'Séance enregistrée : ')+fmtN(d*f.rpe)+' UA')})
+  (ed?call('modifierSeance',[PARAMS.a,PARAMS.k,f.edit,doc]):call(pg?'saveSeanceProgrammee':'saveSeance',[PARAMS.a,PARAMS.k,doc]))
+  .then(function(data){setAth(data); S.busy=false; S.montreErr=''; S.form={type:pg?'Entraînement club':f.type,rpe:6,duree:60,date:null,comment:'',intitule:''}; S.tab=f.editId?(pg?'prog':'progres'):'home'; render(); toast((f.editId?'Séance modifiée : ':pg?'Enregistré dans ta séance : ':'Séance enregistrée : ')+fmtN(d*f.rpe)+' UA')})
   .catch(function(e){S.busy=false; render(); toast(errMsg(e))});
 }
 function saveW(){

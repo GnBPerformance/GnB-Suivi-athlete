@@ -582,9 +582,9 @@ details.mois details.prog{background:var(--bg)}
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='16/12 · montre';
+var VERSION='16/12 · montre partout';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='16/12 · montre';
+var SCRIPT_MIN='16/12 · montre partout';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -728,18 +728,28 @@ function phase(t){t=String(t||'').toLowerCase();
 // Le détail d'une séance (exercices, photos) n'est écrit dans la page que quand la séance est ouverte :
 // avec des mois d'historique, l'onglet Programme reste aussi rapide qu'au premier jour. SEANCES_PROG garde chaque séance sous l'identifiant de sa carte.
 var SEANCES_PROG={};
-function progCard(s,open,pref,extra){
+// données de montre rattachées à une séance programmée (saisie de fin de séance avec import, 16/12/2026)
+function montreDe(liste,s){var l=(liste||[]).filter(function(x){return x&&x.montre&&x.date===s.date});
+  var m=l.filter(function(x){return String(x.intitule||'')===String(s.titre||'')})[0]||(l.filter(function(x){return x.prog}).length===1?l.filter(function(x){return x.prog})[0]:null);
+  return m?m.montre:null}
+var N_MONTRE=0;
+function progCard(s,open,pref,extra,moCoach){
   var d=parseKey(s.date), blocs=s.blocs||[], nbEx=blocs.reduce(function(a,b){return a+b.exos.length},0), avenir=s.date>=key(today());
   var idc=(pref||'s')+'-'+s.date+'-'+(s.titre||''); while(SEANCES_PROG[idc])idc+='+';   // deux séances le même jour avec le même titre : chacune garde son contenu
   SEANCES_PROG[idc]=s;
   // 29/11/2026 : fin de séance (durée et RPE) saisie par l'athlète, écrite dans la séance du Sheet
   var ath=S.mode==='athlete'&&!S.invite, fait=num(s.rpe)!=null&&s.date<=key(today()), saisir=ath&&peutFinir(s), etat='';
+  // montre : compte rendu de la séance (athlète si l'outil est sur « Athlète », préparateur toujours) et bouton d'import en bas de la séance
+  var mo=ath?(voit('montre')?montreDe(S.mySeances,s):null):(moCoach||null), imp='';
+  if(saisir&&actif('montre')){var idf='fm-'+(++N_MONTRE);
+    imp='<label class="btn ghost full" for="'+idf+'" style="cursor:pointer">⌚ '+(mo?'Remplacer les données de ma montre':'Importer les données de ma montre (Garmin, Coros…)')+'</label><input id="'+idf+'" type="file" class="fichier-cache" data-prog="'+esc(idc)+'">'}
+  var cr=mo?'<div class="card stack montre-res" style="gap:4px"><span class="lab" style="margin:0">'+(ath?'Données de ta montre':'Données de la montre')+'</span>'+montreHtml(mo)+'</div>':'';
   if(ath&&fait)etat='<div style="margin-top:6px"><span class="pill s-ok">✓ Faite · '+esc(s.duree)+' min · RPE '+esc(s.rpe)+' · '+fmtN(load(s))+' UA</span></div>';
   else if(saisir)etat='<div style="margin-top:6px"><span class="pill s-warn">À compléter : durée et RPE</span></div>';
   return '<details class="prog" data-id="'+esc(idc)+'"'+(open?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700">'+esc(fmtLong(d))+(avenir?' <span class="pill s-ok" style="margin-left:4px">À venir</span>':'')+'</div><div class="tiny muted">'+esc(s.titre||'Prépa physique')+(nbEx?' · '+nbEx+' exercice'+(nbEx>1?'s':''):'')+(s.duree&&!fait?' · '+esc(s.duree)+' min':'')+'</div>'+etat+(extra||'')+
    (blocs.length>1?'<div class="phases">'+blocs.map(function(b){var f=phase(b.titre);return '<span style="background:'+f.c+'">'+f.l+' · '+b.exos.length+'</span>'}).join('')+'</div>':'')+'</div>'+
    '<span class="blue-t" aria-hidden="true">▾</span></summary><div class="body"'+(open?'':' data-attente="1"')+'>'+(open?progCorps(s):'')+'</div>'+
-   ((saisir||nbEx)?'<div class="fin-prog stack" style="gap:8px">'+(saisir?'<button class="btn '+(fait?'ghost':'primary')+' full" data-act="finProg" data-v="'+esc(idc)+'">'+(fait?'Modifier ma durée et mon RPE':'✓ Séance finie : saisir durée et RPE')+'</button>':'')+
+   ((saisir||nbEx||cr)?'<div class="fin-prog stack" style="gap:8px">'+cr+(saisir?'<button class="btn '+(fait?'ghost':'primary')+' full" data-act="finProg" data-v="'+esc(idc)+'">'+(fait?'Modifier ma durée et mon RPE':'✓ Séance finie : saisir durée et RPE')+'</button>':'')+imp+
      (nbEx?'<button class="btn ghost full" data-act="pdfSeance" data-v="'+esc(idc)+'">'+I.pdf+'Télécharger la fiche (PDF)</button>':'')+'</div>':'')+'</details>';
 }
 I.pdf='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px;vertical-align:-3px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15l3 3 3-3"/></svg>';
@@ -1034,7 +1044,7 @@ function athHome(){
   (S.invite?'':'<button class="btn dark full" data-act="tab" data-v="seance">'+I.plus+'Ajouter une séance</button>')+'</div>';
 }
 // ---------- outils réglés par le préparateur (onglet Outils_Athlètes) : 'off', 'coach' ou 'athlete'
-var OUTIL_DEF={chronique:'athlete',acwr:'coach',variation:'coach',monotonie:'coach',types:'coach',forme:'coach',sommeil:'coach',ressenti:'off',rpe2:'off',video:'off',montre:'off',retour:'athlete',
+var OUTIL_DEF={chronique:'athlete',acwr:'coach',variation:'coach',monotonie:'coach',types:'coach',forme:'coach',sommeil:'coach',ressenti:'off',rpe2:'off',video:'off',montre:'athlete',retour:'athlete',
   prs:'off',motivation:'off',fc_repos:'off',vfc:'off',douleur:'off',cycle:'off',mensuel:'off',force:'off',croissance:'off',objectifs:'off',competitions:'off',reprise:'off',rappels:'off'};
 function voit(id){var o=S.outils||{}; return (o[id]||OUTIL_DEF[id])==='athlete'}
 // outil qui pose une question à l'athlète : la question est posée dès qu'il n'est pas désactivé (Préparateur ou Athlète)
@@ -1681,11 +1691,11 @@ function seancesProgCard(r){
     else if(s.date<kt)h='<span class="pill s-na">Pas de saisie de l\'athlète</span>';
     else if(s.date===kt)h='<span class="pill s-warn">Aujourd\'hui</span>';
     return h?'<div style="margin-top:6px">'+h+'</div>':''};
-  var liste=vue==='semaine'?sem:vue==='avenir'?av:pa.slice(0,nb);
+  var liste=vue==='semaine'?sem:vue==='avenir'?av:pa.slice(0,nb), moC=outilDe(r.id,'montre')!=='off';
   var onglet=function(v,lab,n){return '<button data-act="progVue" data-a="'+esc(r.id)+'" data-v="'+v+'" aria-pressed="'+(vue===v)+'">'+lab+' ('+n+')</button>'};
   return debut+'<div class="seg">'+onglet('semaine','Semaine',sem.length)+onglet('avenir','À venir',av.length)+onglet('passees','Passées',pa.length)+'</div>'+
    (vue==='semaine'?'<div class="tiny muted">Semaine du '+esc(fmtDate(lun))+' au '+esc(fmtDate(addDays(lun,6)))+'</div>':'')+
-   (liste.length?'<div class="stack" style="gap:10px">'+liste.map(function(s){return progCard(s,false,'c-'+r.id,extra(s))}).join('')+'</div>'
+   (liste.length?'<div class="stack" style="gap:10px">'+liste.map(function(s){return progCard(s,false,'c-'+r.id,extra(s),moC?montreDe(r.se,s):null)}).join('')+'</div>'
      :'<p class="small muted" style="margin:0">'+(vue==='semaine'?'Aucune séance écrite pour cette semaine.':vue==='avenir'?'Aucune séance à venir. Crée-la dans le Sheet, panneau des séances.':'Aucune séance passée.')+'</p>')+
    (vue==='passees'&&pa.length>nb?'<div><button class="btn ghost" data-act="progPlus" data-v="'+esc(r.id)+'">Afficher 8 séances de plus</button></div>':'')+'</div>'}
 // Une carte qui échoue sur une donnée inattendue n'empêche pas d'afficher le reste : elle est remplacée par un court message (à me transmettre).
@@ -1981,7 +1991,10 @@ function loadCoach(){return call('getCoachData',[PARAMS.c]).then(function(d){S.r
 // photo qui ne charge pas : 2e adresse Drive, puis lien de secours (écouteur global : le script est isolé, un onerror="…" ne le verrait pas)
 app.addEventListener('error',function(e){var t=e.target; if(t&&t.tagName==='IMG'&&t.classList.contains('ph'))photoErr(t)},true);
 // fichier de montre choisi dans le formulaire de séance
-app.addEventListener('change',function(e){var t=e.target; if(t&&t.id==='f-montre'&&t.files&&t.files[0])importerMontre(t.files[0])});
+app.addEventListener('change',function(e){var t=e.target; if(!t||!t.files||!t.files[0])return;
+  if(t.id==='f-montre')importerMontre(t.files[0]);
+  // depuis le bas d'une séance programmée : on ouvre sa fin de séance (durée, RPE) avec les données de la montre déjà remplies
+  else if(t.getAttribute('data-prog')){var sp=SEANCES_PROG[t.getAttribute('data-prog')], fi=t.files[0]; if(sp){finirProg(sp); importerMontre(fi)}}});
 app.addEventListener('toggle',function(e){var d=e.target; if(!d||!d.matches)return;
   if(d.matches('details.mois')&&!d.open){d.querySelectorAll('details.prog[open]').forEach(function(x){x.open=false})}
   else if(d.matches('details.prog')&&d.open)remplirSeance(d)},true);

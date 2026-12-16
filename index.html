@@ -557,6 +557,19 @@ html .bar.mt-bfc.empty,html .bar.mt-bua.empty{background:var(--line)}
 table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{padding:6px 5px; white-space:nowrap} table.mt-tab th{font-size:11px}
 .mt-courbe{display:block; width:100%; height:90px; background:var(--fond-anneaux-2,rgba(127,127,127,.08)); border-radius:8px}
 .mt-courbe .z1{fill:var(--z1)} .mt-courbe .z2{fill:var(--z2)} .mt-courbe .z3{fill:var(--z3)} .mt-courbe .z4{fill:var(--z4)} .mt-courbe .z5{fill:var(--z5)}
+.mt-fc{user-select:none; -webkit-user-select:none}
+.mt-fc-g{display:grid; grid-template-columns:30px minmax(0,1fr)}
+.mt-fc-y{position:relative; height:150px}
+.mt-fc-y span{position:absolute; right:6px; transform:translateY(-50%); font-size:11px; color:var(--muted); line-height:1}
+.mt-fc-p{position:relative; height:150px; touch-action:none; cursor:crosshair; background:var(--fond-anneaux-2,rgba(127,127,127,.08)); border-radius:8px; overflow:hidden; color:var(--ink)}
+.mt-fc-p svg{display:block; width:100%; height:100%}
+.mt-fc-p .z1{fill:var(--z1)} .mt-fc-p .z2{fill:var(--z2)} .mt-fc-p .z3{fill:var(--z3)} .mt-fc-p .z4{fill:var(--z4)} .mt-fc-p .z5{fill:var(--z5)}
+.mt-fc-s{fill:currentColor; fill-opacity:.14}
+.mt-fc-v{position:absolute; top:0; bottom:0; width:1px; margin-left:-.5px; background:currentColor; opacity:.55; display:none; pointer-events:none}
+.mt-fc-d{position:absolute; width:9px; height:9px; border-radius:50%; background:#fff; border:2px solid var(--accent); transform:translate(-50%,-50%); display:none; pointer-events:none}
+.mt-fc-x{position:relative; height:16px; margin-left:30px}
+.mt-fc-x span{position:absolute; top:3px; transform:translateX(-50%); font-size:11px; color:var(--muted); line-height:1}
+.mt-lec{min-height:36px; margin:4px 0 2px 30px; line-height:1.5}
 /* ---------- version ordinateur (14/12/2026) : les mêmes écrans, mieux répartis sur un grand écran.
    Rien n'est ajouté ni retiré : seulement de la mise en page, en CSS (aucun fichier ni calcul de plus au démarrage).
    data-vue (ath / coach) et data-onglet sont posés sur <html> par render(). Sur téléphone et tablette en hauteur, rien ne change. */
@@ -605,7 +618,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='16/12 · montre 14 jours';
+var VERSION='16/12 · courbe FC';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='16/12 · montre 14 jours';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -714,7 +727,15 @@ var I={
  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>'
 };
 
-function toast(msg){var t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent=msg; document.body.appendChild(t); setTimeout(function(){t.remove()},2600)}
+function toast(msg,ms){var t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent=msg; document.body.appendChild(t); setTimeout(function(){t.remove()},ms||2600)}
+// garde-fou (16/12/2026) : un script trop ancien enregistre la séance mais ignore la montre, sans erreur. Après l'envoi, on vérifie
+// que la montre revient bien dans la réponse ; sinon on le dit tout de suite (avant, les données étaient perdues sans le savoir).
+// avant : ids des séances avant l'envoi ; on regarde la séance envoyée (id connu), sinon les séances apparues, sinon la trace du programme du jour.
+// Si on ne la retrouve pas, pas d'alerte (rien à affirmer).
+function idsSeances(){var o={}; (S.mySeances||[]).forEach(function(s){if(s.id)o[s.id]=1}); return o}
+function montreRevenue(avant,id,pg){var l=(S.mySeances||[]).filter(function(s){return id?s.id===id:pg?(s.prog&&s.date===pg.date&&(s.intitule===pg.titre||!s.intitule)):(s.id&&!avant[s.id])});
+  return !l.length||l.some(function(s){return s.montre&&s.montre.src})}
+function alerteMontrePerdue(){toast('⚠ Séance enregistrée, mais PAS les données de la montre : le script n\'est pas à jour. Préviens ton préparateur, puis réimporte le fichier (possible 14 jours).',10000)}
 function bars(items,h,labelFn,clsFn,titreFn,classe){var max=Math.max.apply(null,items.map(function(x){return x.v}).concat([1]));
   return '<div class="bars'+(classe?' '+classe:'')+'" style="height:'+(h+22)+'px">'+items.map(function(x){var hh=x.v>0?Math.max(6,Math.round(x.v/max*h)):4;
     return '<div class="bar-col"><div class="bar '+(x.v>0?clsFn(x):'empty')+'" style="height:'+hh+'px" title="'+esc(titreFn?titreFn(x):fmtN(x.v)+' UA')+'"></div><span class="tiny muted">'+esc(labelFn(x))+'</span></div>'}).join('')+'</div>'}
@@ -1555,8 +1576,8 @@ function resumeFit(f){
     if(km>=0.01)t.push(virg(km,2)+' km'); var a=allureTxt(sp,vv); if(a&&km>=0.01)t.push(a); if(x[15])t.push('FC '+x[15]); if(x[23]===1)t.push('récup'); return t.join(' · ')}).join(' | ');
   r._fc=fc;   // gardé dans l'app le temps de l'import (calcul des zones), jamais envoyé
   return r}
-// courbe de FC réduite à 120 points au plus (moyenne de chaque tranche de temps) : « 92,95,101,… »
-function courbeFC(fc){var t0=fc[0][0], t1=fc[fc.length-1][0], n=Math.min(120,fc.length), pas=Math.max(1,(t1-t0)/n), out=[], s=0, c=0, b=0;
+// courbe de FC réduite à 200 points au plus (moyenne de chaque tranche de temps) : « 92,95,101,… » (le script accepte 200 valeurs)
+function courbeFC(fc){var t0=fc[0][0], t1=fc[fc.length-1][0], n=Math.min(200,fc.length), pas=Math.max(1,(t1-t0)/n), out=[], s=0, c=0, b=0;
   fc.forEach(function(x){var i=Math.min(n-1,Math.floor((x[0]-t0)/pas)); while(b<i){if(c)out.push(Math.round(s/c)); s=0; c=0; b++} s+=x[1]; c++});
   if(c)out.push(Math.round(s/c)); return out.filter(function(x){return x>=30&&x<=250}).join(',')}
 // zones de FC d'Edwards (1993) : 50-60, 60-70, 70-80, 80-90, 90-100 % de la FC max, coefficients 1 à 5 ; charge = somme des minutes × coefficient
@@ -1645,7 +1666,7 @@ function ajouterMontreSeance(file,id){var se=(S.mySeances||[]).filter(function(x
   S.montreAjout=id; render();
   preparerMontre(file).then(function(m){
     if(m.date&&m.date!==se.date&&!window.confirm('Ce fichier est du '+fmtDate(parseKey(m.date))+', la séance du '+fmtDate(parseKey(se.date))+'. L\'ajouter quand même à cette séance ?')){S.montreAjout=null; render(); return}
-    return call('ajouterMontre',[PARAMS.a,PARAMS.k,id,montreEnvoi(m)]).then(function(data){setAth(data); S.montreAjout=null; render(); toast('Données de la montre ajoutées à ta séance')})})
+    return call('ajouterMontre',[PARAMS.a,PARAMS.k,id,montreEnvoi(m)]).then(function(data){setAth(data); S.montreAjout=null; render(); if(!montreRevenue({},id))alerteMontrePerdue(); else toast('Données de la montre ajoutées à ta séance')})})
   .catch(function(e){S.montreAjout=null; render(); toast((e&&e.message)||errMsg(e))})}
 function importerMontre(file){
   S.montreErr=''; S.montreLit=true; render();
@@ -1694,14 +1715,53 @@ function montreDetail(m,ua){if(!m||!m.src)return '';
   var tr=String(m.tours||'').split(' | ').filter(function(x){return x});
   if(tr.length)h+='<div class="mt-titre">Tours ('+tr.length+')</div><div class="tiny muted">'+tr.map(esc).join('<br>')+'</div>';
   return h}
-// courbe de FC (SVG), avec les bandes des zones en fond si la FC max est connue
+// courbe de FC « Analyse » (son choix du 16/12/2026) : bandes des zones, graduations de FC (gauche) et de temps (dessous),
+// lecture d'un point au survol / au doigt dans l'encart sous la courbe, et sélection d'une portion (glisser) : durée, FC moyenne, mini, maxi.
+// Le temps d'un point = sa place × durée chrono : les pauses n'ont pas de points (tranches vides retirées par courbeFC).
+var TXT_COURBE='Passe sur la courbe (ou pose le doigt) pour lire un point. Glisse pour choisir une portion (une série, un fractionné).';
 function courbeHtml(c,ref,duree){var v=String(c).split(',').map(Number).filter(function(x){return x>=30&&x<=250}); if(v.length<2)return '';
-  var mn=Math.min.apply(null,v), mx=Math.max.apply(null,v), bas=Math.max(30,Math.floor((mn-5)/10)*10), haut=Math.ceil((mx+5)/10)*10, W=300, H=90;
-  var y=function(b){return Math.round((H-(b-bas)/(haut-bas)*H)*10)/10}, pts=v.map(function(b,i){return Math.round(i/(v.length-1)*W*10)/10+','+y(b)}).join(' ');
-  var bandes=''; if(ref)for(var i=0;i<5;i++){var a=ref*(0.5+i*0.1), b2=ref*(0.6+i*0.1); if(b2<=bas||a>=haut)continue; var ya=y(Math.min(b2,haut)), yb=y(Math.max(a,bas)); bandes+='<rect class="z'+(i+1)+'" x="0" y="'+ya+'" width="'+W+'" height="'+Math.max(0,yb-ya)+'" opacity=".16"/>'}
-  return '<div class="mt-titre">Fréquence cardiaque pendant la séance</div><svg class="mt-courbe" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Courbe de fréquence cardiaque, de '+mn+' à '+mx+' bpm">'+bandes+
-    '<polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'+
-    '<div class="row between tiny muted"><span>'+haut+' bpm en haut · '+bas+' en bas</span><span>'+(duree?dureeMs(duree*60):'')+'</span></div>'}
+  var mn=Math.min.apply(null,v), mx=Math.max.apply(null,v), bas=Math.max(30,Math.floor((mn-5)/10)*10), haut=Math.ceil((mx+5)/10)*10, W=1000, H=150, n=v.length;
+  var y=function(b){return Math.round((H-(b-bas)/(haut-bas)*H)*10)/10}, pct=function(b){return Math.round((haut-b)/(haut-bas)*1000)/10};
+  var pts=v.map(function(b,i){return Math.round(i/(n-1)*W*10)/10+','+y(b)}).join(' '), g='', yl='', xl='';
+  if(ref)for(var i=0;i<5;i++){var a=ref*(0.5+i*0.1), b2=ref*(0.6+i*0.1); if(b2<=bas||a>=haut)continue; var ya=y(Math.min(b2,haut)), yb=y(Math.max(a,bas)); g+='<rect class="z'+(i+1)+'" x="0" y="'+ya+'" width="'+W+'" height="'+Math.max(0,yb-ya)+'" opacity=".16"/>'}
+  var pas=haut-bas>80?20:10;
+  for(var b=bas;b<=haut;b+=10){g+='<line x1="0" x2="'+W+'" y1="'+y(b)+'" y2="'+y(b)+'" stroke="currentColor" stroke-opacity=".13" vector-effect="non-scaling-stroke"/>'; if((b-bas)%pas===0&&b>bas&&b<haut)yl+='<span style="top:'+pct(b)+'%">'+b+'</span>'}
+  var dur=duree?duree*60:0;
+  if(dur>=120){var m=dur/60, st=m<=25?5:m<=100?10:m<=160?15:30;
+    for(var t=st;t<m;t+=st){var x=t/m*100; g+='<line x1="'+(x*10)+'" x2="'+(x*10)+'" y1="0" y2="'+H+'" stroke="currentColor" stroke-opacity=".1" vector-effect="non-scaling-stroke"/>'; if(x<95)xl+='<span style="left:'+Math.round(x*10)/10+'%">'+(t>=60?Math.floor(t/60)+'h'+pad(t%60):t+'\'')+'</span>'}}
+  return '<div class="mt-titre">Fréquence cardiaque pendant la séance</div>'+
+    '<div class="mt-fc" data-v="'+v.join(',')+'" data-ref="'+(ref||0)+'" data-dur="'+Math.round(dur)+'" data-bas="'+bas+'" data-haut="'+haut+'">'+
+      '<div class="mt-fc-g"><div class="mt-fc-y">'+yl+'</div><div class="mt-fc-p">'+
+        '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Courbe de fréquence cardiaque, de '+mn+' à '+mx+' bpm">'+g+
+        '<rect class="mt-fc-s" x="0" y="0" width="0" height="'+H+'"/>'+
+        '<polyline points="'+pts+'" fill="none" stroke="var(--accent)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'+
+        '<i class="mt-fc-v"></i><i class="mt-fc-d"></i></div></div>'+
+      '<div class="mt-fc-x">'+xl+'</div>'+
+      '<div class="mt-lec tiny muted">'+TXT_COURBE+'</div></div>'+
+    '<div class="row between tiny muted"><span>FC en bpm · temps en minutes</span><span>'+(dur?dureeMs(dur):'')+'</span></div>'}
+// lecture de la courbe : un seul jeu d'écouteurs pour toutes les courbes (l'écran est refait par render())
+var FC_GLISSE=null;   // {el, i0} pendant un glissement
+function fcInfos(el){if(!el._d)el._d={v:el.getAttribute('data-v').split(',').map(Number), ref:+el.getAttribute('data-ref'), dur:+el.getAttribute('data-dur'), bas:+el.getAttribute('data-bas'), haut:+el.getAttribute('data-haut')}; return el._d}
+function fcIndex(el,e){var p=el.querySelector('.mt-fc-p').getBoundingClientRect(), n=fcInfos(el).v.length; return Math.max(0,Math.min(n-1,Math.round((e.clientX-p.left)/p.width*(n-1))))}
+function fcTemps(d,i){return d.dur?dureMsCourt(i/(d.v.length-1)*d.dur):''}
+function dureMsCourt(s){return dureeMs(s)}
+function fcZone(d,b){if(!d.ref)return ''; var p=b/d.ref; if(p<0.5)return '<span class="muted">sous Z1</span>'; var k=Math.min(4,Math.floor((p-0.5)*10+1e-9)); return '<b style="color:var(--z'+(k+1)+')">'+ZONES_FC[k][0]+'</b>'}
+function fcLire(el,i){var d=fcInfos(el), b=d.v[i], p=el.querySelector('.mt-fc-p'), vl=el.querySelector('.mt-fc-v'), pt=el.querySelector('.mt-fc-d'), x=i/(d.v.length-1)*100;
+  vl.style.display=pt.style.display='block'; vl.style.left=pt.style.left=x+'%'; pt.style.top=((d.haut-b)/(d.haut-d.bas)*100)+'%';
+  if(el._sel)return;
+  var z=fcZone(d,b); el.querySelector('.mt-lec').innerHTML=[fcTemps(d,i),'<b>'+b+' bpm</b>',z,d.ref?Math.round(b/d.ref*100)+' % FC max':''].filter(function(x){return x}).join(' · ')}
+function fcPortion(el,a,b){var d=fcInfos(el); if(a>b){var c=a;a=b;b=c} var r=el.querySelector('.mt-fc-s'), p=d.v.slice(a,b+1), moy=Math.round(p.reduce(function(s,x){return s+x},0)/p.length);
+  r.setAttribute('x',a/(d.v.length-1)*1000); r.setAttribute('width',(b-a)/(d.v.length-1)*1000); el._sel=[a,b];
+  el.querySelector('.mt-lec').innerHTML='Portion '+(d.dur?fcTemps(d,a)+' → '+fcTemps(d,b)+' (durée '+dureMsCourt((b-a)/(d.v.length-1)*d.dur)+')':'choisie')+'<br>FC moyenne <b>'+moy+'</b> · mini <b>'+Math.min.apply(null,p)+'</b> · maxi <b>'+Math.max.apply(null,p)+'</b> bpm'+(d.ref?' · '+Math.round(moy/d.ref*100)+' % FC max':'')}
+function fcEffacer(el){el._sel=null; el.querySelector('.mt-fc-s').setAttribute('width',0)}
+document.addEventListener('pointerdown',function(e){var p=e.target.closest&&e.target.closest('.mt-fc-p'); if(!p)return; var el=p.closest('.mt-fc'), i=fcIndex(el,e);
+  FC_GLISSE={el:el,i0:i}; try{p.setPointerCapture(e.pointerId)}catch(x){} fcEffacer(el); fcLire(el,i)});
+document.addEventListener('pointermove',function(e){if(FC_GLISSE){var el=FC_GLISSE.el, i=fcIndex(el,e); if(i!==FC_GLISSE.i0){el._sel=null; fcLire(el,i); fcPortion(el,FC_GLISSE.i0,i)} return}
+  var p=e.target.closest&&e.target.closest('.mt-fc-p'); if(!p||e.pointerType==='touch')return; var el2=p.closest('.mt-fc'); fcLire(el2,fcIndex(el2,e))});
+document.addEventListener('pointerup',function(){FC_GLISSE=null});
+document.addEventListener('pointercancel',function(){FC_GLISSE=null});
+document.addEventListener('pointerout',function(e){var p=e.target.closest&&e.target.closest('.mt-fc-p'); if(!p||FC_GLISSE||(e.relatedTarget&&p.contains(e.relatedTarget))||e.pointerType==='touch')return;
+  var el=p.closest('.mt-fc'); el.querySelector('.mt-fc-v').style.display=el.querySelector('.mt-fc-d').style.display='none'; if(!el._sel)el.querySelector('.mt-lec').innerHTML=TXT_COURBE});
 // ---------- modifier une séance déjà enregistrée : possible pendant 24 h (16/12/2026, même limite que le serveur)
 var HEURES_MODIF=24;
 function idHeure(id){var m=/^APP-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(String(id||'')); return m?new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():null}
@@ -2296,9 +2356,11 @@ function saveSeance(){
   else if(actif('montre')&&f.montreAvant)doc.montre=null;   // modification : données de la montre retirées
   var ed=f.edit&&!pg;
   if(ed&&f.editId&&!modifiable({id:f.editId})){toast('Enregistrée il y a plus de 24 h : plus modifiable.');return}
-  S.busy=true; render();
+  S.busy=true; render(); var avant=idsSeances();
   (ed?call('modifierSeance',[PARAMS.a,PARAMS.k,f.edit,doc]):call(pg?'saveSeanceProgrammee':'saveSeance',[PARAMS.a,PARAMS.k,doc]))
-  .then(function(data){setAth(data); S.busy=false; S.montreErr=''; S.form={type:pg?'Entraînement club':f.type,rpe:6,duree:60,date:null,comment:'',intitule:''}; S.tab=f.editId?(pg?'prog':'progres'):'home'; render(); toast((f.editId?'Séance modifiée : ':pg?'Enregistré dans ta séance : ':'Séance enregistrée : ')+fmtN(d*f.rpe)+' UA')})
+  .then(function(data){setAth(data); S.busy=false; S.montreErr=''; S.form={type:pg?'Entraînement club':f.type,rpe:6,duree:60,date:null,comment:'',intitule:''}; S.tab=f.editId?(pg?'prog':'progres'):'home'; render();
+    if(doc.montre&&!montreRevenue(avant,ed?f.edit:null,ed?null:pg))alerteMontrePerdue();
+    else toast((f.editId?'Séance modifiée : ':pg?'Enregistré dans ta séance : ':'Séance enregistrée : ')+fmtN(d*f.rpe)+' UA')})
   .catch(function(e){S.busy=false; render(); toast(errMsg(e))});
 }
 function saveW(){

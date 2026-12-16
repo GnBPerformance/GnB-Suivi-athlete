@@ -605,9 +605,9 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='16/12 · montre semaines';
+var VERSION='16/12 · montre 14 jours';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='16/12 · montre semaines';
+var SCRIPT_MIN='16/12 · montre 14 jours';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -792,8 +792,9 @@ function progCard(s,open,pref,extra,moCoach){
   var tr=ath&&fait?traceProg(s):null, ferme=!!(tr&&!modifiable(tr));
   if(ferme)saisir=false;
   if(saisir&&actif('montre'))imp='<button class="btn ghost full" data-act="montreChoisir" data-v="'+esc(idc)+'">⌚ '+(mo?'Remplacer les données de ma montre':'Importer les données de ma montre (Garmin, Coros…)')+'</button>'
+  else if(ferme&&montreAjoutable(tr))imp=boutonAjoutMontre(tr);   // plus modifiable, mais la montre peut encore être ajoutée (14 jours)
   var cr=mo?'<div class="card stack montre-res" style="gap:4px"><span class="lab" style="margin:0">'+(ath?'Données de ta montre':'Données de la montre')+'</span>'+montreDetail(mo,!ath&&num(s.duree)!=null&&num(s.rpe)!=null?load(s):null)+'</div>':'';
-  var modif=tr&&!ferme?'<div class="tiny muted">Modifiable jusqu\'à '+esc(finModif(tr))+'</div>':ferme?'<div class="tiny muted">Enregistrée il y a plus de 24 h : plus modifiable (ton préparateur peut la corriger).</div>':'';
+  var modif=tr&&!ferme?'<div class="tiny muted">Modifiable jusqu\'à '+esc(finModif(tr))+'</div>':ferme?'<div class="tiny muted">Enregistrée il y a plus de 24 h : durée et RPE plus modifiables (ton préparateur peut les corriger).</div>':'';
   if(ath&&fait)etat='<div style="margin-top:6px"><span class="pill s-ok">✓ Faite · '+esc(s.duree)+' min · RPE '+esc(s.rpe)+' · '+fmtN(load(s))+' UA</span></div>';
   else if(saisir)etat='<div style="margin-top:6px"><span class="pill s-warn">À compléter : durée et RPE</span></div>';
   return '<details class="prog" data-id="'+esc(idc)+'"'+(open?' open':'')+'><summary><div><div style="font-family:var(--display);font-weight:700">'+esc(fmtLong(d))+(avenir?' <span class="pill s-ok" style="margin-left:4px">À venir</span>':'')+'</div><div class="tiny muted">'+esc(s.titre||'Prépa physique')+(nbEx?' · '+nbEx+' exercice'+(nbEx>1?'s':''):'')+(s.duree&&!fait?' · '+esc(s.duree)+' min':'')+'</div>'+etat+(extra||'')+
@@ -1620,14 +1621,35 @@ FICHIER_MONTRE.setAttribute('aria-hidden','true'); FICHIER_MONTRE.tabIndex=-1; d
 FICHIER_MONTRE.addEventListener('change',function(){var fi=FICHIER_MONTRE.files&&FICHIER_MONTRE.files[0], c=CIBLE_MONTRE; CHOIX_FICHIER=0;
   if(!fi)return; FICHIER_MONTRE.value='';   // le même fichier pourra être rechoisi
   // depuis le bas d'une séance programmée : on ouvre sa fin de séance (durée, RPE) avec les données de la montre déjà remplies
+  if(c&&c.indexOf('aj:')===0){ajouterMontreSeance(fi,c.slice(3));return}   // séance déjà enregistrée : la montre seule
   if(c){var sp=SEANCES_PROG[c]; if(sp)finirProg(sp)}
   importerMontre(fi)});
 function choisirFichierMontre(cible){if(S.montreLit)return; CIBLE_MONTRE=cible||''; CHOIX_FICHIER=Date.now(); FICHIER_MONTRE.value=''; FICHIER_MONTRE.click()}
+// fichier lu + zones de FC calculées ; la FC seconde par seconde (_fc) ne sort jamais du téléphone
+function preparerMontre(file){return lireFichierMontre(file).then(function(m){
+  var fc=m._fc||[]; delete m._fc;
+  var ref=fc.length>=10?fcReference(m.fcx):null; if(ref){var z=zonesFC(fc,ref.v); m.zones=z.zones; m.trimp=z.trimp; m.fcref=ref.v}
+  return m})}
+var CLES_MONTRE=['src','sport','duree','km','dplus','fcm','fcx','vit','tours','vmax','zones','trimp','fcref','courbe','frc','derive'];
+function montreEnvoi(m){var mo={}; CLES_MONTRE.forEach(function(k){if(m[k]!=null)mo[k]=m[k]}); return mo}
+// 16/12/2026 : « la possibilité d'importer les données de la montre sur une séance jusqu'à deux semaines ». Séance déjà enregistrée
+// (séance en plus, ou séance du programme déjà complétée) et plus modifiable (24 h passées) : seules les données de la montre s'ajoutent,
+// jusqu'à 14 jours après la date de la séance. La durée et le RPE enregistrés ne changent pas.
+function montreAjoutable(s){return !!(s&&s.id&&/^APP-/.test(s.id)&&!s.routine&&actif('montre')&&peutFinir(s)&&!modifiable(s))}
+function limiteMontre(s){var d=addDays(parseKey(s.date),14); return key(d)===key(today())?'à aujourd\'hui':'au '+fmtDate(d).slice(0,5)}
+function boutonAjoutMontre(s,petit){var enc=S.montreAjout===s.id;
+  return '<button class="btn ghost'+(petit?'" style="height:32px;padding:0 12px;font-size:12px;align-self:flex-start"':' full"')+' data-act="montreChoisir" data-v="aj:'+esc(s.id)+'"'+(enc||S.montreAjout?' disabled':'')+'>⌚ '+(enc?'Envoi des données de la montre…':(s.montre?'Remplacer':'Ajouter')+' les données de ma montre')+'</button>'+
+    '<div class="tiny muted">Possible jusqu\''+esc(limiteMontre(s))+'. Ta durée et ton RPE ne changent pas.</div>'}
+function ajouterMontreSeance(file,id){var se=(S.mySeances||[]).filter(function(x){return x.id===id})[0];
+  if(!se){toast('Séance introuvable : touche ↻ Actualiser.');return}
+  S.montreAjout=id; render();
+  preparerMontre(file).then(function(m){
+    if(m.date&&m.date!==se.date&&!window.confirm('Ce fichier est du '+fmtDate(parseKey(m.date))+', la séance du '+fmtDate(parseKey(se.date))+'. L\'ajouter quand même à cette séance ?')){S.montreAjout=null; render(); return}
+    return call('ajouterMontre',[PARAMS.a,PARAMS.k,id,montreEnvoi(m)]).then(function(data){setAth(data); S.montreAjout=null; render(); toast('Données de la montre ajoutées à ta séance')})})
+  .catch(function(e){S.montreAjout=null; render(); toast((e&&e.message)||errMsg(e))})}
 function importerMontre(file){
   S.montreErr=''; S.montreLit=true; render();
-  lireFichierMontre(file).then(function(m){var f=S.form; S.montreLit=false;
-    var fc=m._fc||[]; delete m._fc;
-    var ref=fc.length>=10?fcReference(m.fcx):null; if(ref){var z=zonesFC(fc,ref.v); m.zones=z.zones; m.trimp=z.trimp; m.fcref=ref.v}
+  preparerMontre(file).then(function(m){var f=S.form; S.montreLit=false;
     f.montre=m;
     if(m.duree>=1)f.duree=Math.round(m.duree);
     if(!f.prog&&m.date&&m.date<=key(today()))f.date=m.date;
@@ -1740,7 +1762,8 @@ function athProgress(){
     (S.chrono.etapes?' · '+Object.keys(S.chrono.etapes).map(function(k){return k+' '+(S.chrono.etapes[k]/1000).toFixed(1)}).join(' / '):''):'')+'</span></div><h3 style="font-size:17px">Dernières séances</h3><div class="list">'+(recent.length?recent.map(function(s){var plus=(voit('ressenti')||voit('rpe2'))?plusSeance(s):'', vid=lienVideo(s), nv=s.id&&s.retour&&!lus[cleRetour(s)];
       return '<div class="item" style="flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:600">'+esc(s.intitule||s.type)+'</div><div class="tiny muted">'+esc(fmtDate(parseKey(s.date)))+' · '+esc(s.type)+' · '+esc(s.duree)+' min, RPE '+esc(s.rpe)+'</div>'+
         (plus?'<div class="tiny muted">'+esc(plus)+'</div>':'')+(vid?'<div class="tiny">'+vid+'</div>':'')+(voit('montre')?montreHtml(s.montre,s.id):'')+
-        (!S.invite&&modifiable(s)?'<div style="margin-top:6px"><button class="btn ghost" style="height:32px;padding:0 12px;font-size:12px" data-act="editSeance" data-v="'+esc(s.id)+'">Modifier</button> <span class="tiny muted">jusqu\'à '+esc(finModif(s))+'</span></div>':'')+
+        (!S.invite&&modifiable(s)?'<div style="margin-top:6px"><button class="btn ghost" style="height:32px;padding:0 12px;font-size:12px" data-act="editSeance" data-v="'+esc(s.id)+'">Modifier</button> <span class="tiny muted">jusqu\'à '+esc(finModif(s))+'</span></div>':
+         !S.invite&&montreAjoutable(s)?'<div class="stack" style="gap:4px;margin-top:6px">'+boutonAjoutMontre(s,true)+'</div>':'')+
         '</div><span class="blue-t" style="font-family:var(--display);font-weight:800">'+fmtN(load(s))+' UA</span>'+
         (s.retour?'<div class="retour"><div class="tiny" style="font-weight:600">Retour de ton préparateur'+(nv?' <span class="pill s-ok" style="font-size:11px;padding:1px 7px">Nouveau</span>':'')+'</div><div class="small" style="white-space:pre-wrap">'+esc(s.retour)+'</div></div>':'')+'</div>'}).join(''):'<p class="muted">Aucune séance pour l\'instant. Ajoute la première depuis l\'onglet Séance.</p>')+'</div>'+
   '<div class="signature" role="img" aria-label="GnB Performance"><i class="lg-plein"></i></div></div>';
@@ -2269,7 +2292,7 @@ function saveSeance(){
   if(actif('rpe2')){doc.rpeResp=f.rpeResp==null?'':f.rpeResp; doc.rpeMusc=f.rpeMusc==null?'':f.rpeMusc}
   if(actif('ressenti')){doc.plaisir=f.plaisir==null?'':f.plaisir; doc.technique=f.technique==null?'':f.technique}
   if(actif('video'))doc.video=vid;
-  if(actif('montre')&&f.montre){var mo={}; ['src','sport','duree','km','dplus','fcm','fcx','vit','tours','vmax','zones','trimp','fcref','courbe','frc','derive'].forEach(function(k){if(f.montre[k]!=null)mo[k]=f.montre[k]}); doc.montre=mo}
+  if(actif('montre')&&f.montre)doc.montre=montreEnvoi(f.montre);
   else if(actif('montre')&&f.montreAvant)doc.montre=null;   // modification : données de la montre retirées
   var ed=f.edit&&!pg;
   if(ed&&f.editId&&!modifiable({id:f.editId})){toast('Enregistrée il y a plus de 24 h : plus modifiable.');return}

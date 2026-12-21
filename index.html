@@ -706,7 +706,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='21/12 · apparences';
+var VERSION='21/12 · colonnes ordi';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='16/12 · montre 14 jours';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -2327,6 +2327,10 @@ function colonnesOrdi(){
   var boites=[];
   if(S.mode==='athlete'&&S.tab!=='seance'){
     var w=app.querySelector('.wrap.stack');
+    // 21/12/2026 (sa capture : grand vide sous « Wellness du jour ») : une rangée de petites tuiles (.two, ex. « Dernière séance » +
+    // « Charge chronique ») était un bloc pleine largeur qui coupait les colonnes. Sur ordinateur, ses tuiles vont une à une dans les colonnes.
+    if(w)[].forEach.call(w.querySelectorAll(':scope>.two'),function(t){var k=[].slice.call(t.children);
+      if(k.length&&k.every(function(e){return e.classList.contains('card')})){k.forEach(function(e){w.insertBefore(e,t)}); w.removeChild(t)}});
     if(w){boites.push([w,enColonneAth]); [].forEach.call(w.querySelectorAll(':scope>.list'),function(l){boites.push([l,function(){return true}])})}
   }
   if(S.mode==='coach')[].forEach.call(app.querySelectorAll('.fiche-grille'),function(g){boites.push([g,function(e){return !e.classList.contains('two')&&!e.classList.contains('fg-large')}])});

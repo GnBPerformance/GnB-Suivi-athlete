@@ -700,9 +700,9 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='21/12 · sécurité';
+var VERSION='21/12 · fausses portes';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='21/12 · sécurité';
+var SCRIPT_MIN='21/12 · fausses portes';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -2350,6 +2350,7 @@ function colonnesOrdi(){
 
 // ---------- serveur (Google Apps Script)
 // appel au script Google : direct (ancien lien, page servie par Google) ou par Internet (app sur GitHub Pages, via doPost)
+// outils admin désactivés dans l'app (garder pour la maintenance) : call('exportAll',[c]) export complet ; call('adminLogin',[c]) ; call('debugDump',[])
 function call(fn,args){
   if(CHEZ_GOOGLE)return new Promise(function(res,rej){var r=google.script.run.withSuccessHandler(res).withFailureHandler(function(e){rej(e)}); r[fn].apply(r,args)});
   // 45 s au plus : au-delà, on rend la main avec un message clair plutôt que de laisser l'app figée

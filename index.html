@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GnB Performance</title>
+<script>/* apparence choisie sur cet appareil (Classique / Sombre / Blanc), posée avant l'affichage pour éviter un éclair d'une autre couleur */
+try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAttribute('data-ver','blanc')}else if(a==='sombre')h.setAttribute('data-ver','sombre')})(localStorage.getItem('suivi_apparence'),document.documentElement)}catch(e){}</script>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -112,8 +114,8 @@
 .topbar .role{font-size:12px; color:var(--muted); white-space:nowrap}
 .topbar .actu{background:none; border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:5px 10px; font:inherit; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap} .topbar .actu:disabled{opacity:.6; cursor:default}
 /* ---------- vue préparateur : barre d'actions (trois boutons égaux, jamais hors de l'écran) et outils actifs */
-.actions-coach{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px}
-.actions-coach .btn{height:44px; padding:0 8px; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.actions-coach{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px}
+.actions-coach .btn{height:44px; padding:0 4px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 @media (min-width:720px){.actions-coach{display:flex; justify-content:flex-end}.actions-coach .btn{padding:0 16px; font-size:14px}}
 .actif{display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--line)}
 .actif:last-of-type{border-bottom:none}
@@ -165,9 +167,9 @@
    pour les petits repères et textes rouges sur fond sombre (▲, « Examens »…), sinon trop sombres pour être lus */
 :root{--logo:url("logo.webp"); --rouge-logo:#A51C24; --rouge-logo-t:#A51C24}
 :root:is([data-theme="gnb"],[data-theme="galaxie"]){--rouge-logo-t:#D3232D}
-.lg-plein,[data-theme="gnb"] :is(.hero,.coachhead)::after{
+.lg-plein,:is([data-theme="gnb"],[data-ver="blanc"]) :is(.hero,.coachhead)::after{
   width:calc(var(--w) * var(--s) * 1px); height:calc(var(--h) * var(--s) * 1px);
-  background:var(--logo) no-repeat; background-size:calc(1024px * var(--s)) auto;
+  background:var(--logo-img,var(--logo)) no-repeat; background-size:calc(var(--lw,1024) * var(--s) * 1px) auto;
   background-position:calc(var(--x) * var(--s) * -1px) calc(var(--y) * var(--s) * -1px); mix-blend-mode:lighten}
 .lg-plein{display:block; flex:none; --x:140; --y:30; --w:720; --h:520; --s:.42}     /* logo entier */
 [data-theme="light"] .lg-plein{mix-blend-mode:normal; border-radius:12px}   /* thème clair : le logo garde son fond noir, en pastille */
@@ -178,8 +180,8 @@
 [data-theme="light"] .topbar{background:#0A0A0B; border-bottom-color:#0A0A0B}
 [data-theme="light"] .topbar .role{color:#B4B4BB}
 [data-theme="light"] .topbar .actu{color:#F4F4F5; border-color:#3F3F46}
-[data-theme="gnb"] .topbar{border-bottom-color:transparent}
-[data-theme="gnb"] .topbar::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
+:is([data-theme="gnb"],[data-ver="blanc"]) .topbar{border-bottom-color:transparent}
+:is([data-theme="gnb"],[data-ver="blanc"]) .topbar::after{content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
   background:linear-gradient(90deg,transparent 0%,var(--rouge-logo) 18%,#E1161E 50%,var(--rouge-logo) 82%,transparent 100%)}
 /* écran de code et écran de chargement : le logo entier */
 .login-logo{position:relative; display:flex; justify-content:center; padding:4px 0 2px}
@@ -191,20 +193,20 @@
 @media (prefers-reduced-motion:no-preference){.splash .lg-plein{animation:respire 1.8s ease-in-out infinite}}
 @keyframes respire{50%{opacity:.55}}
 /* thème GnB : titres en italique épais comme le logo, soulignés d'un trait rouge incliné */
-[data-theme="gnb"] h1.title{font-family:'Saira','Barlow Condensed',Arial,sans-serif; font-style:italic; font-weight:800; font-stretch:100%; letter-spacing:-.2px}
-[data-theme="gnb"]:is([data-style="bento"],[data-style="anneaux"]) h1.title{font-size:30px; letter-spacing:0}
-[data-theme="gnb"] h1.title::after{content:""; display:block; width:38px; height:4px; margin-top:8px; background:linear-gradient(90deg,#E1161E,var(--rouge-logo)); transform:skewX(-24deg); transform-origin:left bottom}
+:is([data-theme="gnb"],[data-ver="blanc"]) h1.title{font-family:'Saira','Barlow Condensed',Arial,sans-serif; font-style:italic; font-weight:800; font-stretch:100%; letter-spacing:-.2px}
+:is([data-theme="gnb"],[data-ver="blanc"]):is([data-style="bento"],[data-style="anneaux"]) h1.title{font-size:30px; letter-spacing:0}
+:is([data-theme="gnb"],[data-ver="blanc"]) h1.title::after{content:""; display:block; width:38px; height:4px; margin-top:8px; background:linear-gradient(90deg,#E1161E,var(--rouge-logo)); transform:skewX(-24deg); transform-origin:left bottom}
 /* en-tête de l'Accueil et de la vue préparateur : le loup en filigrane à droite, lueur rouge */
 [data-theme="gnb"] .hero{position:relative; overflow:hidden; isolation:isolate; padding:14px 14px 16px; border-radius:8px;
   background:radial-gradient(120% 150% at 100% 0%,rgba(165,28,36,.42),transparent 58%),#121214}
-[data-theme="gnb"] .coachhead{position:relative; overflow:hidden; isolation:isolate}
+:is([data-theme="gnb"],[data-ver="blanc"]) .coachhead{position:relative; overflow:hidden; isolation:isolate}
 [data-theme="gnb"]:not([data-style="anneaux"]) .coachhead{background:radial-gradient(90% 160% at 100% 0%,rgba(165,28,36,.38),transparent 60%),#16161A}
-[data-theme="gnb"] :is(.hero,.coachhead)::after{--x:150; --y:35; --w:510; --h:287; --s:.44; content:""; position:absolute; top:-2px; right:4px; z-index:-1; pointer-events:none; opacity:.5;
+:is([data-theme="gnb"],[data-ver="blanc"]) :is(.hero,.coachhead)::after{--x:150; --y:35; --w:510; --h:287; --s:.44; content:""; position:absolute; top:-2px; right:4px; z-index:-1; pointer-events:none; opacity:.5;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 45%); mask-image:linear-gradient(90deg,transparent,#000 45%)}
-[data-theme="gnb"] .hero .avatar{display:none}
+:is([data-theme="gnb"],[data-ver="blanc"]) .hero .avatar{display:none}
 [data-theme="gnb"] .hero .btn.ghost{background:rgba(10,10,11,.6)}
 /* intertitres des pages (« Prochaine séance », « Toutes mes séances »…) : petit trait rouge incliné devant */
-[data-theme="gnb"] .wrap.stack > h3::before{content:""; display:inline-block; width:4px; height:.85em; margin-right:8px; background:#E1161E; transform:skewX(-20deg); vertical-align:-1px}
+:is([data-theme="gnb"],[data-ver="blanc"]) .wrap.stack > h3::before{content:""; display:inline-block; width:4px; height:.85em; margin-right:8px; background:#E1161E; transform:skewX(-20deg); vertical-align:-1px}
 /* bouton « Toutes mes séances » de l'onglet Programme (08/12/2026) */
 .btn.btn-toutes{display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:6px; padding:12px 14px}
 .btn.btn-toutes .tiny{text-transform:none; letter-spacing:0; font-style:normal; font-weight:400}
@@ -212,14 +214,59 @@
 .signature{display:flex; justify-content:center; padding:18px 0 4px}
 .signature .lg-plein{--s:.2; opacity:.8}   /* l'opacité sur le logo lui-même : sur le cadre, elle isolerait le logo et ferait réapparaître son fond noir */
 /* boutons principaux : rouge du logo vers rouge vif, lettres italiques capitales */
-[data-theme="gnb"] .btn.primary{background:linear-gradient(100deg,#8E141B 0%,#D0161E 62%,#EE2A31 100%); font-family:'Saira',var(--body); font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.06em}
+:is([data-theme="gnb"],[data-ver="blanc"]) .btn.primary{background:linear-gradient(100deg,#8E141B 0%,#D0161E 62%,#EE2A31 100%); font-family:'Saira',var(--body); font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.06em}
 /* carte rouge (« à faire ») : traits obliques discrets, comme les coups de pinceau du loup */
-[data-theme="gnb"] .card.accent{background:repeating-linear-gradient(-62deg,rgba(255,255,255,.04) 0 2px,transparent 2px 8px),linear-gradient(120deg,#8E141B 0%,#C8161E 55%,#E1161E 100%)}
+:is([data-theme="gnb"],[data-ver="blanc"]) .card.accent{background:repeating-linear-gradient(-62deg,rgba(255,255,255,.04) 0 2px,transparent 2px 8px),linear-gradient(120deg,#8E141B 0%,#C8161E 55%,#E1161E 100%)}
 /* barre du bas : l'onglet ouvert a son icône rouge et un trait incliné au-dessus */
-[data-theme="gnb"] nav.tabs button{position:relative}
+:is([data-theme="gnb"],[data-ver="blanc"]) nav.tabs button{position:relative}
 [data-theme="gnb"] nav.tabs button[aria-current="page"]{color:#FFFFFF}
-[data-theme="gnb"] nav.tabs button[aria-current="page"] svg{color:#E1161E}
-[data-theme="gnb"] nav.tabs button[aria-current="page"]::before{content:""; position:absolute; top:0; left:50%; width:30px; height:3px; margin-left:-15px; background:#E1161E; transform:skewX(-24deg)}
+:is([data-theme="gnb"],[data-ver="blanc"]) nav.tabs button[aria-current="page"] svg{color:#E1161E}
+:is([data-theme="gnb"],[data-ver="blanc"]) nav.tabs button[aria-current="page"]::before{content:""; position:absolute; top:0; left:50%; width:30px; height:3px; margin-left:-15px; background:#E1161E; transform:skewX(-24deg)}
+/* ---------- apparences au choix (21/12/2026, sa demande), gardées par appareil (localStorage suivi_apparence) :
+   Classique = l'apparence d'avant (thème gnb, ancien logo, pas d'attribut data-ver) ;
+   Sombre = thème gnb + data-ver="sombre" : noir pur, nouveau logo fond noir (logo-sombre.jpg) ;
+   Blanc = thème light + data-ver="blanc" : blanc, rouge et noir, nouveau logo fond blanc (logo-blanc.jpg), habillage GnB (titres, boutons).
+   Nouveaux logos : 764 × 658 px = zone x 116-880, y 188-846 de ses images 1024 × 1024 (originaux dans docs\logos). --lw = largeur de l'image. */
+:root{--logo-n:url("logo-sombre.jpg"); --logo-b:url("logo-blanc.jpg")}
+:root[data-ver="sombre"]{--logo-img:var(--logo-n); --lw:764;
+  --bg:#000000; --surface:#0F0F11; --line:#26262B; --seg:#161619; --block:#111113; --rouge-logo:#B21822;
+  --fond-anneaux:#111113; --fond-anneaux-2:#19191C; --grad-block:linear-gradient(160deg,#141416 0%,#0A0A0B 100%)}
+[data-ver="sombre"] body{background:#000}
+[data-ver="sombre"] .card{background:#0F0F11}
+[data-ver="sombre"] .topbar{background:#000}
+[data-ver="sombre"] nav.tabs{background:rgba(0,0,0,.94); border-top-color:#1E1E22}
+[data-ver="sombre"] .hero{background:radial-gradient(120% 150% at 100% 0%,rgba(178,24,34,.36),transparent 58%),#0C0C0E}
+:root[data-ver="blanc"]{--logo-img:var(--logo-b); --lw:764; color-scheme:light;
+  --bg:#FFFFFF; --surface:#FFFFFF; --line:#E4E4E7; --ink:#0A0A0B; --muted:#5B5B63;
+  --accent:#C8141C; --on-accent:#FFFFFF; --link:#B21822;
+  --block:#0A0A0B; --on-block:#FFFFFF; --on-block-muted:#B4B4BB; --seg:#F1F1F3; --bar-past:#C9C9CE;
+  --ok-bg:#F1F1F3; --ok-fg:#0A0A0B; --warn-bg:#FDF1DC; --warn-fg:#7A4A05;
+  --alert-bg:#B21822; --alert-fg:#FFFFFF; --na-bg:#F1F1F3; --na-fg:#52525B;
+  --hl:#C8141C; --rouge-logo:#B21822; --rouge-logo-t:#B21822;
+  --f-ok:#1F8A5B; --f-warn:#C77D0A; --f-alert:#C8141C; --f-na:#A1A1AA;
+  --ty-1:#C8141C; --ty-2:#0A0A0B; --ty-3:#C77D0A; --ty-4:#A1A1AA;
+  --ph-ech-c:#D35F1A; --ph-ech-bg:#FDF1E8; --ph-corps-c:#C8141C; --ph-corps-bg:#FCEDEE; --ph-calme-c:#1F8A5B; --ph-calme-bg:#EAF6F0;
+  --fond-anneaux:#F4F4F5; --fond-anneaux-2:#EBEBEE}
+[data-ver="blanc"] body{background:#FFFFFF}
+[data-ver="blanc"] .topbar{background:#FFFFFF}
+[data-ver="blanc"] .topbar .role{color:var(--muted)}
+[data-ver="blanc"] .topbar .actu{color:var(--ink); border-color:var(--line)}
+[data-ver="blanc"] nav.tabs{background:rgba(255,255,255,.96); border-top-color:var(--line)}
+[data-ver="blanc"] nav.tabs button[aria-current="page"]{color:var(--ink)}
+[data-ver="blanc"] .card.block,[data-ver="blanc"] .coachhead{border-left:3px solid var(--accent)}
+[data-ver="blanc"] .bar{background:linear-gradient(180deg,#E1161E,#9E1219)}
+[data-ver="blanc"] .hero{position:relative; overflow:hidden; isolation:isolate; padding:14px 14px 16px; border-radius:8px;
+  background:radial-gradient(120% 150% at 100% 0%,rgba(178,24,34,.10),transparent 58%),#F6F6F7}
+/* nouveaux logos : image entière ; loup seul (tête et crinière) en filigrane des en-têtes */
+[data-ver] .lg-plein{--x:0; --y:0; --w:764; --h:658}
+[data-ver] .marque .lg-plein{--s:.11}
+[data-ver] .login-logo .lg-plein{--s:.3}
+[data-ver] .splash .lg-plein{--s:.3}
+[data-ver] .signature .lg-plein{--s:.17}
+[data-ver] :is(.hero,.coachhead)::after{--x:12; --y:12; --w:642; --h:420; --s:.34}
+/* fond blanc : « multiply » fond le blanc du logo dans la page (« lighten » le ferait disparaître) */
+[data-ver="blanc"] .lg-plein,[data-ver="blanc"] :is(.hero,.coachhead)::after{mix-blend-mode:multiply; border-radius:0}
+[data-ver="blanc"] :is(.hero,.coachhead)::after{opacity:.22}
 /* ---------- l'écran ne glisse jamais sur le côté : seuls les tableaux défilent, à l'intérieur de leur cadre */
 /* « clip » et non « hidden » : hidden casserait le bandeau fixe du haut (position sticky) */
 html,body{overflow-x:clip; max-width:100%}
@@ -619,7 +666,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
   html[data-vue="ath"] nav.tabs{top:83px; bottom:0; right:auto; width:96px; border-top:none; border-right:1px solid var(--line); padding-bottom:0}
   html[data-vue="ath"] nav.tabs .in{display:flex!important; flex-direction:column; height:auto; max-width:none; padding-top:12px; gap:4px}
   html[data-vue="ath"] nav.tabs button{height:72px; font-size:12px}
-  html[data-vue="ath"][data-theme="gnb"] nav.tabs button[aria-current="page"]::before{top:16px; bottom:16px; left:0; width:3px; height:auto; margin-left:0; transform:none}
+  html[data-vue="ath"]:is([data-theme="gnb"],[data-ver="blanc"]) nav.tabs button[aria-current="page"]::before{top:16px; bottom:16px; left:0; width:3px; height:auto; margin-left:0; transform:none}
   html[data-vue="ath"] #app{padding-left:96px}
   html[data-vue="ath"] .topbar{margin-left:-96px}
   html[data-vue="ath"] .topbar .in{max-width:none; padding:0 32px 0 0}
@@ -659,7 +706,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='21/12 · saisie C';
+var VERSION='21/12 · apparences';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='16/12 · montre 14 jours';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -668,7 +715,20 @@ var SCRIPT_MIN='16/12 · montre 14 jours';
 var THEME='gnb', STYLE='anneaux';
 store('suivi_theme',null); store('suivi_style',null);
 document.documentElement.setAttribute('data-style',STYLE);
-document.documentElement.setAttribute('data-theme',THEME);
+// 21/12/2026 (sa demande) : 3 apparences au choix, gardées par appareil : Classique (celle d'avant, ancien logo),
+// Sombre (noir pur, nouveau logo fond noir), Blanc (blanc, rouge et noir, nouveau logo fond blanc). Choix : Progrès (athlète), bouton Apparence (préparateur)
+var APPARENCES=[['classique','Classique'],['sombre','Sombre'],['blanc','Blanc']];
+var COUL_BARRE={classique:'#0A0A0B',sombre:'#000000',blanc:'#FFFFFF'};
+var APPARENCE=(function(){var a=stored('suivi_apparence'); return a==='sombre'||a==='blanc'?a:'classique'})();
+function appliquerApparence(a){APPARENCE=a; THEME=a==='blanc'?'light':'gnb'; var h=document.documentElement; h.setAttribute('data-theme',THEME);
+  if(a==='classique')h.removeAttribute('data-ver'); else h.setAttribute('data-ver',a);
+  var mt=document.querySelector('meta[name="theme-color"]'); if(mt)mt.content=COUL_BARRE[a]}
+function changerApparence(a){if(!COUL_BARRE[a])return; store('suivi_apparence',a==='classique'?null:a); appliquerApparence(a); render()}
+function nomApparence(a){for(var i=0;i<APPARENCES.length;i++)if(APPARENCES[i][0]===a)return APPARENCES[i][1]; return 'Classique'}
+function apparenceChoix(){return '<div class="stack" style="gap:6px"><span class="tiny muted">Apparence de l\'app sur cet appareil</span><div class="seg">'+
+  APPARENCES.map(function(x){return '<button data-act="apparence" data-v="'+x[0]+'" aria-pressed="'+(APPARENCE===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
+function apparenceSuivante(){for(var i=0;i<APPARENCES.length;i++)if(APPARENCES[i][0]===APPARENCE)return APPARENCES[(i+1)%APPARENCES.length][0]; return 'classique'}
+appliquerApparence(APPARENCE);
 // paramètres de la page : remplis par Google (ancien lien) ; sur GitHub Pages la balise reste brute, donc {} par défaut
 var PARAMS=(function(){try{return JSON.parse(document.getElementById('params').textContent||'{}')}catch(e){return {}}})();
 // lien personnel « ?a=…&k=… » (colonne Lien app) : le code est lu dans l'adresse puis effacé de la barre
@@ -684,12 +744,12 @@ function codeDansAdresse(code){try{if(CHEZ_GOOGLE||!IOS||estInstallee()||!histor
 var API_URL='https://script.google.com/macros/s/AKfycbzR8cWBIn5BCHMCEqDE0JDQyL_Ey3k1EHJIznIHYC6NzOUQHnQvBo7R6wKghTwFsUpLKw/exec';
 var CHEZ_GOOGLE=!!(window.google&&google.script&&google.script.run);
 // ancien lien Google : la page n'est pas sur GitHub, le logo est donc pris à son adresse complète
-if(CHEZ_GOOGLE)document.documentElement.style.setProperty('--logo','url("https://gnbperformance.github.io/GnB-Suivi-athlete/logo.webp")');
+if(CHEZ_GOOGLE)[['--logo','logo.webp'],['--logo-n','logo-sombre.jpg'],['--logo-b','logo-blanc.jpg']].forEach(function(x){document.documentElement.style.setProperty(x[0],'url("https://gnbperformance.github.io/GnB-Suivi-athlete/'+x[1]+'")')});
 // hors Google : app installable (manifeste, icône) et gardée sur le téléphone (service worker) pour s'ouvrir tout de suite
 if(!CHEZ_GOOGLE){
   // iPhone : pas de manifeste (Safari installerait « ./ » sans le code) ; plein écran par les balises Apple
   (IOS?[]:[['manifest','manifest.webmanifest']]).concat([['apple-touch-icon','icon-192.png'],['icon','icon-192.png']]).forEach(function(x){var l=document.createElement('link'); l.rel=x[0]; l.href=x[1]; document.head.appendChild(l)});
-  [['theme-color','#0A0A0B'],['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style','black'],['apple-mobile-web-app-title','GnB']].forEach(function(x){var mt=document.createElement('meta'); mt.name=x[0]; mt.content=x[1]; document.head.appendChild(mt)});
+  [['theme-color',COUL_BARRE[APPARENCE]],['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style',APPARENCE==='blanc'?'default':'black'],['apple-mobile-web-app-title','GnB']].forEach(function(x){var mt=document.createElement('meta'); mt.name=x[0]; mt.content=x[1]; document.head.appendChild(mt)});
   if('serviceWorker' in navigator){
     // nouvelle version de la mémoire du téléphone (sw.js) installée pendant l'ouverture : on recharge une fois, pour afficher tout de suite la version à jour
     var avaitUnSW=!!navigator.serviceWorker.controller, recharge=false;
@@ -870,7 +930,8 @@ I.pdf='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="curre
 // Échauffement et retour au calme en tableau, corps de séance en cartes ; QR code vers la vidéo de chaque exercice, photo de la séance.
 // Une page si possible (réduction jusqu'à 30 %), sinon plusieurs pages (recto-verso) sans couper une carte ni une ligne.
 // Pas de fichier fabriqué dans l'app : la fiche est imprimée (« Enregistrer en PDF »), ce qui garde les photos du Drive et le logo.
-var LOGO_URL=CHEZ_GOOGLE?'https://gnbperformance.github.io/GnB-Suivi-athlete/logo.webp':'logo.webp';
+// logo de la fiche PDF (bandeau noir) : l'ancien en apparence Classique, le nouveau logo fond noir sinon (21/12/2026)
+function logoFiche(){return (CHEZ_GOOGLE?'https://gnbperformance.github.io/GnB-Suivi-athlete/':'')+(APPARENCE==='classique'?'logo.webp':'logo-sombre.jpg')}
 var QR_LIB='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
 var TITRE_PAGE=document.title;
 function chargerQR(){if(window.qrcode)return Promise.resolve(true);
@@ -939,7 +1000,7 @@ function ficheSeanceHtml(s,qui,avecQR,ent){
         rangs.push('<div class="fi-groupe">'+bandeau(x.g)+paires(x.g.idx.map(function(k){return cartes[k]}),true)+'</div>')} else seuls.push(cartes[x.i])});
     rangs.push(paires(seuls));
     return '<section class="fi-sec">'+h+'<div class="fi-cartes">'+rangs.join('')+'</div></section>'});
-  return '<header class="fi-tete"><img src="'+esc(LOGO_URL)+'" alt="GnB Performance"><div style="flex:1;min-width:0">'+(ent.k?'<div class="fi-k">'+esc(ent.k)+'</div>':'')+(ent.titre?'<div class="fi-date">'+esc(ent.titre)+'</div>':'')+
+  return '<header class="fi-tete"><img src="'+esc(logoFiche())+'" alt="GnB Performance"><div style="flex:1;min-width:0">'+(ent.k?'<div class="fi-k">'+esc(ent.k)+'</div>':'')+(ent.titre?'<div class="fi-date">'+esc(ent.titre)+'</div>':'')+
     (ent.sous?'<div class="fi-sous">'+esc(ent.sous)+'</div>':'')+'</div>'+
     '<div class="fi-info">'+(qui?'<div><span>Athlète</span> <b>'+esc(qui)+'</b></div>':'')+(s.duree&&!fait?'<div><span>Durée prévue</span> <b>'+esc(s.duree)+' min</b></div>':'')+(fait?'<div><span>Faite</span> <b>'+esc(s.duree)+' min · RPE '+esc(s.rpe)+'</b></div>':'')+'</div></header><div class="fi-barre"></div>'+
     '<div class="fi-corps">'+(secs.join('')||'<p>Pas de détail d\'exercices pour cette séance.</p>')+'</div>'+
@@ -1881,6 +1942,7 @@ function athProgress(){
   chart+= S.progTab==='charge' ? (voit('types')?sur('Charge par type de séance',function(){return typesCard(S.mySeances,true)}):'')+(voit('montre')?sur('Montre : semaine par semaine',function(){return montreSemCard(S.mySeances,true)}):'') : (voit('sommeil')?sur('Sommeil',function(){return sommeilCard(S.myWellness,num((S.reglages||{}).sommeil_h)||8,true)}):'');
   return '<div class="wrap stack"><h1 class="title">'+(S.invite?'Progrès':'Mes progrès')+'</h1>'+
   (S.invite?'':'<div class="seg"><button data-act="ptab" data-v="charge" aria-pressed="'+(S.progTab==='charge')+'">Charge</button><button data-act="ptab" data-v="wellness" aria-pressed="'+(S.progTab==='wellness')+'">Wellness</button></div>')+chart+
+  apparenceChoix()+
   '<div class="row" style="gap:10px;align-items:center"><span class="tiny muted">Version '+VERSION+' · script '+esc(S.vs||'ancien')+(S.vs!==SCRIPT_MIN?' <b style="color:var(--alert-bg)">(script pas à jour : Déployer &gt; Nouvelle version)</b>':'')+(S.chrono?' · page '+(S.chrono.page/1000).toFixed(1)+' s · données '+(S.chrono.total/1000).toFixed(1)+' s (Sheet '+(S.chrono.serveur/1000).toFixed(1)+' s'+(S.chrono.memoire==null?'':', mémoire : '+(S.chrono.memoire?'oui':'non'))+')'+
     (S.chrono.etapes?' · '+Object.keys(S.chrono.etapes).map(function(k){return k+' '+(S.chrono.etapes[k]/1000).toFixed(1)}).join(' / '):''):'')+'</span></div><h3 style="font-size:17px">Dernières séances</h3><div class="list">'+(recent.length?recent.map(function(s){var plus=(voit('ressenti')||voit('rpe2'))?plusSeance(s):'', vid=lienVideo(s), nv=s.id&&s.retour&&!lus[cleRetour(s)];
       return '<div class="item" style="flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:600">'+esc(s.intitule||s.type)+'</div><div class="tiny muted">'+esc(fmtDate(parseKey(s.date)))+' · '+esc(s.type)+' · '+esc(s.duree)+' min, RPE '+esc(s.rpe)+'</div>'+
@@ -1926,7 +1988,7 @@ function coachView(){
   '<div class="row"><span class="small" style="color:var(--on-block-muted)">'+esc(fmtLong(ref))+'</span>'+(alerts?'<span class="pill s-alert">'+alerts+' alerte'+(alerts>1?'s':'')+'</span>':'')+'</div></div>'+
   '<div class="kpis"><div class="kpi"><b>'+rows.length+'</b><span class="tiny" style="color:var(--on-block-muted)">Athlètes</span></div><div class="kpi"><b>'+wdone+' %</b><span class="tiny" style="color:var(--on-block-muted)">Wellness remplis</span></div><div class="kpi"><b>'+rows.filter(function(r){return r.m.since!=null&&r.m.since>3}).length+'</b><span class="tiny" style="color:var(--on-block-muted)">Sans saisie depuis 3 j+</span></div></div></div>'+
   // barre d'actions : trois boutons de même largeur, toujours dans l'écran (sur téléphone comme sur ordinateur)
-  '<div class="actions-coach"><button class="btn ghost blue" data-act="refresh">Actualiser</button><button class="btn ghost" data-act="logout">Se déconnecter</button></div>'+
+  '<div class="actions-coach"><button class="btn ghost blue" data-act="refresh">Actualiser</button><button class="btn ghost" data-act="apparence" data-v="'+apparenceSuivante()+'" title="Apparence de l\'app sur cet appareil : toucher pour changer" aria-label="Apparence : '+nomApparence(APPARENCE)+' (toucher pour changer)">◐ '+nomApparence(APPARENCE)+'</button><button class="btn ghost" data-act="logout">Se déconnecter</button></div>'+
   '<div class="sect"><h2 style="margin:0 0 12px">Athlètes</h2>'+
   (rows.length? '<div class="tablebox"><table><thead><tr><th>Athlète</th><th>Forme du jour</th><th>Sport</th><th style="text-align:right">Charge 7 j</th><th style="text-align:right">Variation</th><th style="text-align:right">Ratio A/C</th><th>Charge</th><th>Wellness</th><th>Dernière saisie</th></tr></thead><tbody>'+
     rows.map(function(r){var m=r.m; return '<tr class="click'+(S.selected===r.id?' on':'')+'" data-act="sel" data-v="'+esc(r.id)+'" tabindex="0"><td><b>'+esc(r.name)+'</b><div class="tiny muted">'+esc(r.id)+''+'</div></td><td class="small" style="white-space:nowrap">'+formeCase(r,ref)+'</td><td class="small">'+esc(r.sport)+'</td><td class="n blue-t" style="font-weight:700">'+fmtN(m.c7)+'</td><td class="n">'+(m.variation==null||outilDe(r.id,'variation')==='off'?'–':(m.variation>0?'+':'')+Math.round(m.variation*100)+' %')+'</td><td class="n">'+(m.ratio==null||outilDe(r.id,'acwr')==='off'?'–':m.ratio.toFixed(2))+'</td><td><span class="pill '+cls(m.sc)+'">'+esc(m.sc)+'</span></td><td><span class="pill '+cls(m.sw)+'">'+esc(m.sw)+'</span></td><td class="small">'+(m.last?esc(fmtDate(m.last))+' <span class="muted">(J-'+m.since+')</span>':'–')+'</td></tr>'}).join('')+
@@ -2330,6 +2392,7 @@ app.addEventListener('click',function(e){
   else if(a==='planAuj'){var pa=document.getElementById('pd-auj'); if(pa)pa.scrollIntoView({block:'center',behavior:'smooth'})}
   else if(a==='ftype'){S.form.type=v; render()}
   else if(a==='frpe'){S.form.rpe=+v; render()}
+  else if(a==='apparence'){changerApparence(v)}
   else if(a==='fdur'){var d0=num(S.form.duree)||0, d1=Math.min(600,d0+(+v)); S.form.duree=d1>0?String(d1):''; majChargeForm()}
   else if(a==='fset'){var fk=b.getAttribute('data-k'); S.form[fk]=(S.form[fk]===+v?null:+v); render()}
   // échelle ou choix d'un formulaire (séance, wellness, bilan mensuel) : retoucher la valeur choisie l'efface

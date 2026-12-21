@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="fr" data-theme="gnb" data-style="anneaux">
+<html lang="fr" data-theme="gnb" data-style="anneaux" data-ver="sombre">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GnB Performance</title>
-<script>/* apparence choisie sur cet appareil (Classique / Sombre / Blanc), posée avant l'affichage pour éviter un éclair d'une autre couleur */
-try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAttribute('data-ver','blanc')}else if(a==='sombre')h.setAttribute('data-ver','sombre')})(localStorage.getItem('suivi_apparence'),document.documentElement)}catch(e){}</script>
+<script>/* apparence choisie sur cet appareil (Sombre par défaut, ou Blanc), posée avant l'affichage pour éviter un éclair d'une autre couleur */
+try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAttribute('data-ver','blanc')}})(localStorage.getItem('suivi_apparence'),document.documentElement)}catch(e){}</script>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -223,19 +223,12 @@ try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAtt
 :is([data-theme="gnb"],[data-ver="blanc"]) nav.tabs button[aria-current="page"] svg{color:#E1161E}
 :is([data-theme="gnb"],[data-ver="blanc"]) nav.tabs button[aria-current="page"]::before{content:""; position:absolute; top:0; left:50%; width:30px; height:3px; margin-left:-15px; background:#E1161E; transform:skewX(-24deg)}
 /* ---------- apparences au choix (21/12/2026, sa demande), gardées par appareil (localStorage suivi_apparence) :
-   Classique = l'apparence d'avant (thème gnb, ancien logo, pas d'attribut data-ver) ;
-   Sombre = thème gnb + data-ver="sombre" : noir pur, nouveau logo fond noir (logo-sombre.jpg) ;
+   Sombre (par défaut) = thème gnb + data-ver="sombre" : couleurs d'avant, nouveau logo fond noir (logo-sombre.jpg) ;
    Blanc = thème light + data-ver="blanc" : blanc, rouge et noir, nouveau logo fond blanc (logo-blanc.jpg), habillage GnB (titres, boutons).
    Nouveaux logos : 764 × 658 px = zone x 116-880, y 188-846 de ses images 1024 × 1024 (originaux dans docs\logos). --lw = largeur de l'image. */
 :root{--logo-n:url("logo-sombre.jpg"); --logo-b:url("logo-blanc.jpg")}
-:root[data-ver="sombre"]{--logo-img:var(--logo-n); --lw:764;
-  --bg:#000000; --surface:#0F0F11; --line:#26262B; --seg:#161619; --block:#111113; --rouge-logo:#B21822;
-  --fond-anneaux:#111113; --fond-anneaux-2:#19191C; --grad-block:linear-gradient(160deg,#141416 0%,#0A0A0B 100%)}
-[data-ver="sombre"] body{background:#000}
-[data-ver="sombre"] .card{background:#0F0F11}
-[data-ver="sombre"] .topbar{background:#000}
-[data-ver="sombre"] nav.tabs{background:rgba(0,0,0,.94); border-top-color:#1E1E22}
-[data-ver="sombre"] .hero{background:radial-gradient(120% 150% at 100% 0%,rgba(178,24,34,.36),transparent 58%),#0C0C0E}
+/* 21/12/2026 soir (sa correction) : 2 versions seulement. Sombre = les couleurs « classiques » d'avant, avec le nouveau logo fond noir */
+:root[data-ver="sombre"]{--logo-img:var(--logo-n); --lw:764}
 :root[data-ver="blanc"]{--logo-img:var(--logo-b); --lw:764; color-scheme:light;
   --bg:#FFFFFF; --surface:#FFFFFF; --line:#E4E4E7; --ink:#0A0A0B; --muted:#5B5B63;
   --accent:#C8141C; --on-accent:#FFFFFF; --link:#B21822;
@@ -263,10 +256,11 @@ try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAtt
 [data-ver] .login-logo .lg-plein{--s:.3}
 [data-ver] .splash .lg-plein{--s:.3}
 [data-ver] .signature .lg-plein{--s:.17}
-[data-ver] :is(.hero,.coachhead)::after{--x:12; --y:12; --w:642; --h:420; --s:.34}
+/* filigrane « Bonjour … » : tête et crinière du loup, sans les lettres, comme l'ancien (sa capture du 21/12) */
+[data-ver] :is(.hero,.coachhead)::after{--x:110; --y:8; --w:550; --h:352; --s:.42}
 /* fond blanc : « multiply » fond le blanc du logo dans la page (« lighten » le ferait disparaître) */
 [data-ver="blanc"] .lg-plein,[data-ver="blanc"] :is(.hero,.coachhead)::after{mix-blend-mode:multiply; border-radius:0}
-[data-ver="blanc"] :is(.hero,.coachhead)::after{opacity:.22}
+[data-ver="blanc"] :is(.hero,.coachhead)::after{opacity:.3}
 /* ---------- l'écran ne glisse jamais sur le côté : seuls les tableaux défilent, à l'intérieur de leur cadre */
 /* « clip » et non « hidden » : hidden casserait le bandeau fixe du haut (position sticky) */
 html,body{overflow-x:clip; max-width:100%}
@@ -706,7 +700,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='21/12 · colonnes ordi';
+var VERSION='21/12 · 2 apparences';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='16/12 · montre 14 jours';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -715,19 +709,20 @@ var SCRIPT_MIN='16/12 · montre 14 jours';
 var THEME='gnb', STYLE='anneaux';
 store('suivi_theme',null); store('suivi_style',null);
 document.documentElement.setAttribute('data-style',STYLE);
-// 21/12/2026 (sa demande) : 3 apparences au choix, gardées par appareil : Classique (celle d'avant, ancien logo),
-// Sombre (noir pur, nouveau logo fond noir), Blanc (blanc, rouge et noir, nouveau logo fond blanc). Choix : Progrès (athlète), bouton Apparence (préparateur)
-var APPARENCES=[['classique','Classique'],['sombre','Sombre'],['blanc','Blanc']];
-var COUL_BARRE={classique:'#0A0A0B',sombre:'#000000',blanc:'#FFFFFF'};
-var APPARENCE=(function(){var a=stored('suivi_apparence'); return a==='sombre'||a==='blanc'?a:'classique'})();
+// 21/12/2026 soir (sa correction) : 2 apparences seulement, gardées par appareil : Sombre (par défaut : les couleurs d'avant,
+// nouveau logo fond noir) et Blanc (blanc, rouge et noir, nouveau logo fond blanc). L'ancien logo n'est plus affiché.
+// Choix : Progrès (athlète), bouton ◐ (préparateur). Un ancien choix « sombre » / « classique » donne Sombre.
+var APPARENCES=[['sombre','Sombre'],['blanc','Blanc']];
+var COUL_BARRE={sombre:'#0A0A0B',blanc:'#FFFFFF'};
+var APPARENCE=stored('suivi_apparence')==='blanc'?'blanc':'sombre';
 function appliquerApparence(a){APPARENCE=a; THEME=a==='blanc'?'light':'gnb'; var h=document.documentElement; h.setAttribute('data-theme',THEME);
-  if(a==='classique')h.removeAttribute('data-ver'); else h.setAttribute('data-ver',a);
+  h.setAttribute('data-ver',a);
   var mt=document.querySelector('meta[name="theme-color"]'); if(mt)mt.content=COUL_BARRE[a]}
-function changerApparence(a){if(!COUL_BARRE[a])return; store('suivi_apparence',a==='classique'?null:a); appliquerApparence(a); render()}
-function nomApparence(a){for(var i=0;i<APPARENCES.length;i++)if(APPARENCES[i][0]===a)return APPARENCES[i][1]; return 'Classique'}
+function changerApparence(a){if(!COUL_BARRE[a])return; store('suivi_apparence',a==='blanc'?'blanc':null); appliquerApparence(a); render()}
+function nomApparence(a){for(var i=0;i<APPARENCES.length;i++)if(APPARENCES[i][0]===a)return APPARENCES[i][1]; return 'Sombre'}
 function apparenceChoix(){return '<div class="stack" style="gap:6px"><span class="tiny muted">Apparence de l\'app sur cet appareil</span><div class="seg">'+
   APPARENCES.map(function(x){return '<button data-act="apparence" data-v="'+x[0]+'" aria-pressed="'+(APPARENCE===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
-function apparenceSuivante(){for(var i=0;i<APPARENCES.length;i++)if(APPARENCES[i][0]===APPARENCE)return APPARENCES[(i+1)%APPARENCES.length][0]; return 'classique'}
+function apparenceSuivante(){for(var i=0;i<APPARENCES.length;i++)if(APPARENCES[i][0]===APPARENCE)return APPARENCES[(i+1)%APPARENCES.length][0]; return 'sombre'}
 appliquerApparence(APPARENCE);
 // paramètres de la page : remplis par Google (ancien lien) ; sur GitHub Pages la balise reste brute, donc {} par défaut
 var PARAMS=(function(){try{return JSON.parse(document.getElementById('params').textContent||'{}')}catch(e){return {}}})();
@@ -930,8 +925,8 @@ I.pdf='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="curre
 // Échauffement et retour au calme en tableau, corps de séance en cartes ; QR code vers la vidéo de chaque exercice, photo de la séance.
 // Une page si possible (réduction jusqu'à 30 %), sinon plusieurs pages (recto-verso) sans couper une carte ni une ligne.
 // Pas de fichier fabriqué dans l'app : la fiche est imprimée (« Enregistrer en PDF »), ce qui garde les photos du Drive et le logo.
-// logo de la fiche PDF (bandeau noir) : l'ancien en apparence Classique, le nouveau logo fond noir sinon (21/12/2026)
-function logoFiche(){return (CHEZ_GOOGLE?'https://gnbperformance.github.io/GnB-Suivi-athlete/':'')+(APPARENCE==='classique'?'logo.webp':'logo-sombre.jpg')}
+// logo de la fiche PDF (bandeau noir) : le nouveau logo fond noir, quelle que soit l'apparence (21/12/2026)
+function logoFiche(){return (CHEZ_GOOGLE?'https://gnbperformance.github.io/GnB-Suivi-athlete/':'')+'logo-sombre.jpg'}
 var QR_LIB='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
 var TITRE_PAGE=document.title;
 function chargerQR(){if(window.qrcode)return Promise.resolve(true);

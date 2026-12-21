@@ -700,9 +700,9 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='21/12 · 2 apparences';
+var VERSION='21/12 · sécurité';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
-var SCRIPT_MIN='16/12 · montre 14 jours';
+var SCRIPT_MIN='21/12 · sécurité';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
 // (avant : Apparence GnB / Clair / Galaxie et Style Bento / Anneaux / Classique, gardés par appareil). Les anciens choix gardés
 // sur les téléphones sont effacés et ignorés.
@@ -2242,6 +2242,7 @@ function garder(r){try{localStorage.setItem('suivi_data',JSON.stringify(r))}catc
 function copies(){try{return JSON.parse(localStorage.getItem('suivi_copies')||'{}')||{}}catch(e){return {}}}
 function garderCopie(r){if(!r||!r.code)return; try{var c=copies(); c[r.code]=r; var k=Object.keys(c); if(k.length>4)k.sort(function(a,b){return (c[a].t||0)-(c[b].t||0)}).slice(0,k.length-4).forEach(function(x){delete c[x]}); localStorage.setItem('suivi_copies',JSON.stringify(c))}catch(e){try{localStorage.removeItem('suivi_copies')}catch(e2){}}}
 function oublierCopie(code){try{var c=copies(); delete c[code]; localStorage.setItem('suivi_copies',JSON.stringify(c))}catch(e){}}
+// TODO retirer : ancien accès préparateur des essais du 13/11 (code f02f2263771279c046a4), plus utilisé
 function appliquer(r){S.vs=r.vs||null; if(r.role==='coach'){PARAMS.c=r.c; S.roster=r.data; S.mode='coach'} else {PARAMS.a=r.a; PARAMS.k=r.k; setAth(r.data); S.mode='athlete'}}
 function doLogin(code,silent){
   var dejaAffiche=false, brut=null;

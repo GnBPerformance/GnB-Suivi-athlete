@@ -700,7 +700,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='21/12 · fausses portes';
+var VERSION='21/12 · chiffres bornés';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='21/12 · fausses portes';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -1498,7 +1498,13 @@ var TYPE_COURT={'Prépa physique':'Prépa','Entraînement club':'Club','Match / 
 function majChargeForm(depuis){var f=S.form, d=num(f.duree), L=d!=null?d*f.rpe:null, c=document.getElementById('f-charge'); if(c)c.textContent=L!=null?fmtN(L):'–';
   var r=document.getElementById('f-dur-r'); if(r&&depuis!=='r')r.value=d==null?0:Math.min(DUREE_CURSEUR,d);
   var i=document.getElementById('f-dur'); if(i&&depuis!=='i')i.value=f.duree==null?'':f.duree; if(i)i.style.width=largeurDuree(i.value)}
-function largeurDuree(v){return Math.max(2,String(v==null?'':v).length)+0.3+'ch'}
+function largeurDuree(v){return Math.min(4,Math.max(2,String(v==null?'':v).length))+0.3+'ch'}
+// 21/12/2026 (sa remarque : « on peut rentrer des valeurs à l'infini, ça cache l'écran ») : un champ chiffré ne dépasse jamais
+// son maximum (durée 600 min, sommeil 16 h, FC 130…) ; au-delà, il revient au maximum ; zéros inutiles et « 1e9 » retirés.
+function bornerNombre(t){if(!t||t.type!=='number'||t.max===''||t.value==='')return;
+  var max=parseFloat(t.max), x=parseFloat(t.value), lim=String(Math.floor(max)).length+(/\./.test(t.step||'')?2:0);
+  if(!isFinite(x)||!isFinite(max))return;
+  if(x>max||t.value.length>lim||/e/i.test(t.value))t.value=String(Math.min(max,x))}
 // échelle à boutons du formulaire de séance ; retoucher la valeur choisie l'efface (réponse facultative)
 // « nom » = le formulaire concerné dans S : form (séance), wform (wellness) ou mform (bilan mensuel)
 function echelle(k,lab,aide,min,max,nom){nom=nom||'form'; var f=S[nom]||{}, n=[]; for(var i=min;i<=max;i++)n.push(i);
@@ -2453,6 +2459,7 @@ app.addEventListener('click',function(e){
 });
 app.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='lg-code'){var b=app.querySelector('[data-act="login"]'); if(b)b.click(); return} if(e.key==='Enter'){var tr=e.target.closest('tr[data-act]'); if(tr){tr.click()}}});
 app.addEventListener('input',function(e){var t=e.target;
+  if(t.type==='number')bornerNombre(t);
   if(t.id==='lg-code')S.lg=t.value;   // le code tapé survit à un réaffichage de l'écran
   else if(t.id==='f-dur'){S.form.duree=t.value; majChargeForm('i')}
   else if(t.id==='f-dur-r'){S.form.duree=t.value==='0'?'':t.value; majChargeForm('r')}

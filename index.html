@@ -424,6 +424,47 @@ th{color:var(--accent)}
 .fi-cases{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px} .fi-cases div{border:1.5px solid #0A0A0B; border-radius:6px; padding:7px 10px}
 .fi-mention{display:flex; justify-content:space-between; gap:10px; font-size:10px; color:#5B5B63; margin-top:8px}
 .prog-lien{border:1px solid var(--accent); border-radius:12px; padding:12px 14px}
+/* Saisir une séance, version C « tableau de bord » (21/12/2026, son choix) : chiffres en grand, curseurs, listes à filets, pas de cadres empilés */
+.sa{gap:14px}
+.sa-grp{background:var(--fond-anneaux,var(--surface)); border-radius:12px; overflow:hidden}
+.sa-reg{padding:14px 14px 12px}
+.sa-ligne{display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; min-height:52px; padding:10px 14px; margin:0; border:0; border-top:1px solid var(--line); background:transparent; color:var(--ink); font:inherit; font-size:15px; text-align:left}
+.sa-grp>.sa-ligne:first-child,.sa-grp>summary.sa-ligne{border-top:0}
+.sa-ligne>span:first-child{display:flex; flex-direction:column; gap:2px; min-width:0}
+.sa-choix{cursor:pointer} .sa-choix:active{background:var(--seg)} .sa-choix:disabled{opacity:.6}
+.sa-chev{color:var(--muted); font-size:14px; white-space:nowrap; flex:none}
+.sa-ligne input{border:0; background:transparent; color:var(--ink); font:inherit; font-size:16px; text-align:right; min-width:0; flex:1; padding:0; height:32px; outline-offset:2px}
+.sa-ligne input::placeholder{color:var(--muted)}
+.sa-cap{font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-bottom:-6px}
+.sa-aide{margin:-6px 2px 0}
+.sa-types{display:flex; gap:22px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none}
+.sa-type{flex:none; background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; padding:8px 0 10px; color:var(--muted); font:inherit; font-size:15px; font-weight:600; cursor:pointer}
+.sa-type[aria-pressed="true"]{color:var(--ink); border-bottom-color:var(--accent)}
+.sa-chiffres{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; text-align:center; padding:4px 0 0}
+.sa-ch{display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; margin:0}
+.sa-val{font-family:var(--display); font-weight:700; font-size:40px; line-height:1; display:flex; align-items:baseline; justify-content:center; gap:3px; color:var(--ink)}
+.sa-val input{width:3ch; border:0; border-bottom:1px dashed var(--line); background:transparent; color:var(--ink); font:inherit; text-align:center; padding:0; -moz-appearance:textfield; appearance:textfield}
+.sa-val input::-webkit-inner-spin-button,.sa-val input::-webkit-outer-spin-button{-webkit-appearance:none; margin:0}
+.sa-val input::placeholder{color:var(--muted)}
+.sa-u{font-family:var(--body); font-size:13px; font-weight:400; color:var(--muted)}
+.sa-k{display:block; font-size:12px; color:var(--muted)}
+.sa-dur{display:flex; align-items:center; gap:10px; margin-top:6px}
+.sa-dur input[type=range]{flex:1; min-width:0; accent-color:var(--accent); height:30px; margin:0}
+.sa-pm{flex:none; width:40px; height:40px; border-radius:20px; border:1px solid var(--line); background:transparent; color:var(--ink); font-size:20px; line-height:1; padding:0}
+.sa-rpe{display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:3px; margin:8px 0 5px}
+.sa-seg{height:42px; border:0; border-radius:5px; background:var(--line); color:var(--muted); font-family:var(--display); font-weight:700; font-size:14px; padding:0; min-width:0}
+.sa-seg.av{background:rgba(225,22,30,.32); color:var(--ink)}
+.sa-seg[aria-pressed="true"]{background:var(--accent); color:var(--on-accent); box-shadow:0 0 0 2px var(--ink)}
+.sa-plus>summary{list-style:none; cursor:pointer} .sa-plus>summary::-webkit-details-marker{display:none}
+.sa-plus[open]>summary{border-bottom:1px solid var(--line)}
+.sa-plus-in{padding:14px; gap:16px}
+.sa .num{height:40px; border:0; border-radius:6px; background:var(--line)}
+.sa .num[aria-pressed="true"]{background:var(--accent); color:var(--on-accent); box-shadow:none}
+.sa .grid-rpe{grid-template-columns:repeat(11,minmax(0,1fr)); gap:3px} .sa .grid-rpe .num{font-size:14px; border-radius:5px; padding:0; min-width:0}
+.sa .field{border:0; background:var(--fond-anneaux-2,var(--seg))}
+.sa-com{padding:12px 14px 10px}
+.sa-com textarea{display:block; width:100%; min-height:64px; border:0; background:transparent; color:var(--ink); font:inherit; font-size:16px; resize:none; padding:6px 0 0}
+.sa-com textarea::placeholder{color:var(--muted)}
 .prog-bloc .bloc-h{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px}
 .prog-bloc .phase-chip{font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:#fff; background:var(--ph-c); padding:3px 9px; border-radius:99px}
 .prog-bloc h4{margin:0; font-family:var(--display); font-size:15px; flex:1 1 auto}
@@ -618,7 +659,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='16/12 · courbe FC';
+var VERSION='21/12 · saisie C';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='16/12 · montre 14 jours';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -1351,34 +1392,57 @@ function planDetail(w,ci,avant,fini){
   // pour que la durée et le RPE aillent dans la séance écrite par le préparateur (et ne la comptent pas deux fois)
   var cand=progASaisir();
   if(!f.choix&&cand.length){CAND_PROG=cand;
-    return '<div class="wrap stack"><div class="row">'+retour+'<h1 class="title" style="font-size:24px">Saisir une séance</h1></div>'+
-     '<div class="card stack" style="gap:10px"><h3 style="font-size:17px">C\'était une séance de ton programme ?</h3><p class="small muted" style="margin:0">Ta durée et ton RPE iront directement dans la séance écrite par ton préparateur.</p>'+
-     cand.map(function(s,i){return '<button class="btn primary full" data-act="choixProg" data-v="'+i+'" style="justify-content:flex-start;text-align:left;height:auto;min-height:48px;padding:10px 14px"><span><b>'+esc(s.titre||'Prépa physique')+'</b><br><span class="tiny" style="opacity:.85">'+esc(quandProg(s))+'</span></span></button>'}).join('')+
-     '<button class="btn ghost full" data-act="choixAutre">Autre séance (club, match, compétition…)</button></div></div>'}
-  var pg=f.prog, edit=!!f.editId;
-  return '<div class="wrap stack">'+
+    // 21/12/2026 (version C « tableau de bord ») : simple liste à flèches, sans cartes rouges
+    return '<div class="wrap stack sa"><div class="row">'+retour+'<h1 class="title" style="font-size:24px">Saisir une séance</h1></div>'+
+     '<div class="sa-cap">C\'était une séance de ton programme ?</div>'+
+     '<div class="sa-grp">'+cand.map(function(s,i){return '<button class="sa-ligne sa-choix" data-act="choixProg" data-v="'+i+'"><span><b>'+esc(s.titre||'Prépa physique')+'</b><span class="tiny muted">'+esc(quandProg(s))+'</span></span><span class="sa-chev">›</span></button>'}).join('')+
+     '<button class="sa-ligne sa-choix" data-act="choixAutre"><span>Autre séance<span class="tiny muted">club, match, compétition…</span></span><span class="sa-chev">›</span></button></div>'+
+     '<p class="tiny muted sa-aide">Séance du programme : ta durée et ton RPE vont directement dans la séance écrite par ton préparateur.</p></div>'}
+  // 21/12/2026, version C « tableau de bord » (son choix) : durée, RPE et charge en grand en haut, réglés par curseurs ;
+  // type en onglets soulignés ; le reste en liste ; questions en plus repliées dans « Plus de détails »
+  var pg=f.prog, edit=!!f.editId, dv=num(f.duree), mo=actif('montre');
+  var rpe='<div class="sa-rpe" role="group" aria-label="Difficulté ressentie (RPE)">'+RPE_LAB.map(function(_,n){return '<button class="sa-seg'+(n<f.rpe?' av':'')+'" data-act="frpe" data-v="'+n+'" aria-pressed="'+(f.rpe===n)+'" aria-label="RPE '+n+' : '+esc(RPE_LAB[n])+'">'+n+'</button>'}).join('')+'</div>';
+  // questions en plus, seulement si le préparateur a activé l'outil pour cet athlète (toutes facultatives)
+  var plus=(actif('rpe2')?echelle('rpeResp','Effort pour le souffle','0 = aucun · 10 = maximal',0,10)+echelle('rpeMusc','Effort pour les muscles','0 = aucun · 10 = maximal',0,10):'')+
+    (actif('ressenti')?echelle('plaisir','Plaisir pendant la séance','1 = aucun · 5 = énorme',1,5)+echelle('technique','Qualité technique ressentie','1 = très mauvaise · 5 = excellente',1,5):'')+
+    (actif('video')?'<div><label class="lab" for="f-vid">Lien vers une vidéo</label><input id="f-vid" type="url" inputmode="url" autocapitalize="none" spellcheck="false" class="field" placeholder="https://…" value="'+esc(f.video||'')+'"></div>':''),
+    nPlus=(actif('rpe2')?2:0)+(actif('ressenti')?2:0)+(actif('video')?1:0);
+  var lignes=(pg?'':'<label class="sa-ligne" for="f-date"><span>Date</span><input id="f-date" type="date" value="'+esc(f.date||key(today()))+'" max="'+key(today())+'"></label>'+
+      '<label class="sa-ligne" for="f-int"><span>Intitulé</span><input id="f-int" placeholder="Facultatif (slalom, régate…)" value="'+esc(f.intitule)+'"></label>')+
+    (mo&&!f.montre?montreForm(f):'');
+  return '<div class="wrap stack sa">'+
   '<div class="row">'+retour+'<h1 class="title" style="font-size:24px">'+(edit?'Modifier la séance':pg?'Fin de séance':'Nouvelle séance')+'</h1></div>'+
   (edit?'<div class="tiny muted">Modifiable jusqu\'à '+esc(finModif({id:f.editId}))+' (24 h après le 1er enregistrement).</div>':'')+
-  (pg?'<div class="prog-lien stack" style="gap:6px"><div class="tiny muted">Séance de ton programme</div><div style="font-family:var(--display);font-weight:700">'+esc(pg.titre)+'</div><div class="small muted">'+esc(fmtLong(parseKey(pg.date)))+'</div>'+
-     '<div class="tiny muted">Ta durée et ton RPE seront écrits dans cette séance'+(edit?' à la place des précédents.':' (modifiables ensuite pendant 24 h).')+'</div>'+(edit?'':'<div><button class="btn ghost" data-act="choixChanger" style="padding:5px 10px;font-size:12px">Ce n\'était pas cette séance</button></div>')+'</div>'
-   :'<div><span class="lab">Type de séance</span><div class="chips">'+TYPES.map(function(t){return '<button class="chip" data-act="ftype" data-v="'+esc(t)+'" aria-pressed="'+(f.type===t)+'">'+esc(t)+'</button>'}).join('')+'</div></div>')+
-  (pg?'<div><label class="lab" for="f-dur">Durée réelle de la séance (min)</label><input id="f-dur" type="number" inputmode="numeric" min="1" max="600" class="field" value="'+esc(f.duree)+'"></div>'
-   :'<div class="two"><div><label class="lab" for="f-date">Date</label><input id="f-date" type="date" class="field" value="'+esc(f.date||key(today()))+'" max="'+key(today())+'"></div>'+
-  '<div><label class="lab" for="f-dur">Durée (min)</label><input id="f-dur" type="number" inputmode="numeric" min="1" max="600" class="field" value="'+esc(f.duree)+'"></div></div>'+
-  '<div><label class="lab" for="f-int">Intitulé (facultatif)</label><input id="f-int" class="field" placeholder="Ex. slalom, régate, match…" value="'+esc(f.intitule)+'"></div>')+
-  (actif('montre')?montreForm(f):'')+
-  '<div><div class="row between"><span class="lab" style="margin:0">Difficulté ressentie (RPE)</span><span class="small blue-t" style="font-weight:600">'+f.rpe+' · '+esc(RPE_LAB[f.rpe])+'</span></div>'+
-  '<div class="grid-rpe" style="margin-top:8px">'+RPE_LAB.map(function(_,n){return '<button class="num" data-act="frpe" data-v="'+n+'" aria-pressed="'+(f.rpe===n)+'" aria-label="RPE '+n+'">'+n+'</button>'}).join('')+'</div>'+
-  '<p class="tiny muted" style="margin:6px 0 0">Évalue la séance entière, environ 30 minutes après la fin.</p></div>'+
-  '<div class="card block row between"><div><div class="tiny muted">Charge de séance</div><div class="tiny muted" id="f-form">RPE '+f.rpe+' × '+esc(f.duree||'?')+' min</div></div><span class="big" style="font-size:28px;color:var(--hl)" id="f-charge">'+(L!=null?fmtN(L):'–')+' UA</span></div>'+
-  // questions en plus, seulement si le préparateur a activé l'outil pour cet athlète (toutes facultatives)
-  (actif('rpe2')?echelle('rpeResp','Effort pour le souffle (facultatif)','0 = aucun · 10 = maximal',0,10)+echelle('rpeMusc','Effort pour les muscles (facultatif)','0 = aucun · 10 = maximal',0,10):'')+
-  (actif('ressenti')?echelle('plaisir','Plaisir pendant la séance (facultatif)','1 = aucun · 5 = énorme',1,5)+echelle('technique','Qualité technique ressentie (facultatif)','1 = très mauvaise · 5 = excellente',1,5):'')+
-  (actif('video')?'<div><label class="lab" for="f-vid">Lien vers une vidéo (facultatif)</label><input id="f-vid" type="url" inputmode="url" autocapitalize="none" spellcheck="false" class="field" placeholder="https://…" value="'+esc(f.video||'')+'"></div>':'')+
-  '<div><label class="lab" for="f-com">Commentaire (facultatif)</label><textarea id="f-com" class="field" placeholder="Sensations, douleur, contexte…">'+esc(f.comment)+'</textarea></div>'+
+  (pg?'<div class="sa-grp"><div class="sa-ligne"><span><span class="tiny muted">Séance de ton programme · '+esc(fmtLong(parseKey(pg.date)))+'</span><b>'+esc(pg.titre)+'</b></span></div>'+
+      (edit?'':'<button class="sa-ligne sa-choix" data-act="choixChanger"><span class="small muted">Ce n\'était pas cette séance</span><span class="sa-chev">›</span></button>')+'</div>'+
+      '<p class="tiny muted sa-aide">Ta durée et ton RPE seront écrits dans cette séance'+(edit?' à la place des précédents.':' (modifiables ensuite pendant 24 h).')+'</p>'
+   :'<div class="sa-types" role="group" aria-label="Type de séance">'+TYPES.map(function(t){return '<button class="sa-type" data-act="ftype" data-v="'+esc(t)+'" aria-pressed="'+(f.type===t)+'" title="'+esc(t)+'">'+esc(TYPE_COURT[t]||t)+'</button>'}).join('')+'</div>')+
+  '<div class="sa-chiffres">'+
+    '<label class="sa-ch" for="f-dur"><span class="sa-val"><input id="f-dur" type="number" inputmode="numeric" min="1" max="600" placeholder="–" value="'+esc(f.duree)+'" style="width:'+largeurDuree(f.duree)+'" aria-label="Durée en minutes"><span class="sa-u">min</span></span><span class="sa-k">'+(pg?'durée réelle':'durée')+'</span></label>'+
+    '<div class="sa-ch"><span class="sa-val" style="color:var(--hl)">'+f.rpe+'</span><span class="sa-k">RPE · '+esc(RPE_LAB[f.rpe].toLowerCase())+'</span></div>'+
+    '<div class="sa-ch"><span class="sa-val"><span id="f-charge">'+(L!=null?fmtN(L):'–')+'</span><span class="sa-u">UA</span></span><span class="sa-k">charge</span></div></div>'+
+  '<div class="sa-grp sa-reg">'+
+    '<div class="sa-k">Durée (min)</div><div class="sa-dur"><button class="sa-pm" data-act="fdur" data-v="-5" aria-label="5 minutes de moins">−</button>'+
+      '<input id="f-dur-r" type="range" min="0" max="'+DUREE_CURSEUR+'" step="5" value="'+(dv==null?0:Math.min(DUREE_CURSEUR,dv))+'" aria-label="Durée en minutes">'+
+      '<button class="sa-pm" data-act="fdur" data-v="5" aria-label="5 minutes de plus">+</button></div>'+
+    '<div class="sa-k" style="margin-top:16px">Difficulté ressentie (RPE)</div>'+rpe+
+    '<div class="row between tiny muted"><span>Repos</span><span>Maximal</span></div>'+
+    '<div class="tiny muted" style="margin-top:8px">Évalue la séance entière, environ 30 minutes après la fin.</div></div>'+
+  (lignes?'<div class="sa-grp">'+lignes+'</div>':'')+
+  (mo&&!f.montre?'<p class="tiny muted sa-aide">Montre : fichier lu sur ton téléphone, jamais ton parcours GPS. Apple Watch : passe par une app qui exporte en .fit (ex. HealthFit).</p>':'')+
+  (mo&&S.montreErr?'<div class="notice">'+esc(S.montreErr)+'</div>':'')+
+  (mo&&f.montre?montreForm(f):'')+
+  (nPlus?'<details class="sa-grp sa-plus"'+(f.plus?' open':'')+'><summary class="sa-ligne"><span>Plus de détails<span class="tiny muted">facultatif</span></span><span class="sa-chev">'+nPlus+' question'+(nPlus>1?'s':'')+' ›</span></summary><div class="stack sa-plus-in">'+plus+'</div></details>':'')+
+  '<div class="sa-grp sa-com"><label class="sa-k" for="f-com">Commentaire</label><textarea id="f-com" placeholder="Sensations, douleur, contexte… (facultatif)">'+esc(f.comment)+'</textarea></div>'+
   '<button class="btn primary full" data-act="saveSeance"'+(S.busy?' disabled':'')+'>'+(edit?'Enregistrer les modifications':pg?'Enregistrer dans ma séance':'Enregistrer la séance')+'</button>'+
   (edit?'<button class="btn ghost full" data-act="editAnnuler">Annuler</button>':'')+'</div>';
 }
+var TYPE_COURT={'Prépa physique':'Prépa','Entraînement club':'Club','Match / compétition':'Match','Autre':'Autre'}, DUREE_CURSEUR=240;
+// durée, curseur et charge mis à jour sans refaire l'écran (le clavier ou le curseur restent en main)
+function majChargeForm(depuis){var f=S.form, d=num(f.duree), L=d!=null?d*f.rpe:null, c=document.getElementById('f-charge'); if(c)c.textContent=L!=null?fmtN(L):'–';
+  var r=document.getElementById('f-dur-r'); if(r&&depuis!=='r')r.value=d==null?0:Math.min(DUREE_CURSEUR,d);
+  var i=document.getElementById('f-dur'); if(i&&depuis!=='i')i.value=f.duree==null?'':f.duree; if(i)i.style.width=largeurDuree(i.value)}
+function largeurDuree(v){return Math.max(2,String(v==null?'':v).length)+0.3+'ch'}
 // échelle à boutons du formulaire de séance ; retoucher la valeur choisie l'efface (réponse facultative)
 // « nom » = le formulaire concerné dans S : form (séance), wform (wellness) ou mform (bilan mensuel)
 function echelle(k,lab,aide,min,max,nom){nom=nom||'form'; var f=S[nom]||{}, n=[]; for(var i=min;i<=max;i++)n.push(i);
@@ -1778,9 +1842,8 @@ function montreForm(f){var m=f.montre;
   if(m)return '<div class="card stack montre-res" style="gap:6px"><div class="row between" style="gap:8px"><span class="lab" style="margin:0">Importé de la montre</span><button class="btn ghost" style="height:32px;padding:0 10px;font-size:12px" data-act="montreRetirer">Retirer</button></div>'+
     montreDetail(m)+(f.prog&&m.date&&m.date!==f.prog.date?'<div class="tiny" style="color:var(--f-warn)">Ce fichier date du '+esc(fmtDate(parseKey(m.date)))+', la séance du '+esc(fmtDate(parseKey(f.prog.date)))+' : vérifie que c\'est bien elle.</div>':'')+
     '<div class="tiny muted">Durée remplie avec le temps chrono de la montre (pauses exclues) : corrige-la si besoin.</div></div>';
-  return '<div><button class="btn ghost full" data-act="montreChoisir" data-v=""'+(S.montreLit?' disabled':'')+'>'+(S.montreLit?'Lecture du fichier…':'⌚ Importer depuis ma montre (Garmin, Coros…)')+'</button>'+
-    (S.montreErr?'<div class="notice" style="margin-top:8px">'+esc(S.montreErr)+'</div>':'')+
-    '<p class="tiny muted" style="margin:6px 0 0">Fichier .fit exporté de ta montre (ou le .zip de Garmin Connect). Il est lu sur ton appareil : seuls la durée, la distance, le dénivelé, les vitesses, la fréquence cardiaque (moyenne, max, courbe, zones) et les tours sont envoyés, jamais ton parcours GPS. Apple Watch : passe par une app qui exporte en .fit (ex. HealthFit).</p></div>'}
+  // 21/12/2026 : une ligne de la liste du formulaire (l'aide et l'erreur sont posées par athSeance sous la liste)
+  return '<button class="sa-ligne sa-choix" data-act="montreChoisir" data-v=""'+(S.montreLit?' disabled':'')+'><span>⌚ Ma montre<span class="tiny muted">Garmin, Coros… · fichier .fit ou .zip</span></span><span class="sa-chev">'+(S.montreLit?'Lecture…':'Importer ›')+'</span></button>'}
 function homeWellness(ws){
   var E=wEtat(), hd='<div class="row between"><h3 style="font-size:17px">Wellness du jour</h3>';
   if(E.st==='corr') return '<div class="card">'+hd+'<span class="pill s-ok">Fait</span></div><p class="small muted" style="margin:8px 0 12px">Score '+ws+'/25. Correction possible jusqu\'à '+hhmm(E.fin)+', ensuite il sera verrouillé.</p><button class="btn ghost" data-act="tab" data-v="wellness">Corriger</button></div>';
@@ -2254,7 +2317,8 @@ function loadCoach(){return call('getCoachData',[PARAMS.c]).then(function(d){S.r
 app.addEventListener('error',function(e){var t=e.target; if(t&&t.tagName==='IMG'&&t.classList.contains('ph'))photoErr(t)},true);
 app.addEventListener('toggle',function(e){var d=e.target; if(!d||!d.matches)return;
   if(d.matches('details.mois')&&!d.open){d.querySelectorAll('details.prog[open]').forEach(function(x){x.open=false})}
-  else if(d.matches('details.prog')&&d.open)remplirSeance(d)},true);
+  else if(d.matches('details.prog')&&d.open)remplirSeance(d)
+  else if(d.matches('details.sa-plus')&&S.form)S.form.plus=d.open},true);
 app.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]'); if(!b)return; var a=b.getAttribute('data-act'), v=b.getAttribute('data-v');
   if(a==='tab'){if(S.form&&S.form.editId&&v!=='seance')S.form={type:'Entraînement club',rpe:6,duree:60,date:null,comment:'',intitule:''};   // modification abandonnée
@@ -2266,6 +2330,7 @@ app.addEventListener('click',function(e){
   else if(a==='planAuj'){var pa=document.getElementById('pd-auj'); if(pa)pa.scrollIntoView({block:'center',behavior:'smooth'})}
   else if(a==='ftype'){S.form.type=v; render()}
   else if(a==='frpe'){S.form.rpe=+v; render()}
+  else if(a==='fdur'){var d0=num(S.form.duree)||0, d1=Math.min(600,d0+(+v)); S.form.duree=d1>0?String(d1):''; majChargeForm()}
   else if(a==='fset'){var fk=b.getAttribute('data-k'); S.form[fk]=(S.form[fk]===+v?null:+v); render()}
   // échelle ou choix d'un formulaire (séance, wellness, bilan mensuel) : retoucher la valeur choisie l'efface
   else if(a==='eset'||a==='cset'){var fo=S[b.getAttribute('data-f')], ek=b.getAttribute('data-k'), ev=(a==='eset'||b.getAttribute('data-n'))?+v:v; if(fo){fo[ek]=(fo[ek]===ev?null:ev); if(ek==='douleurZone'&&!fo[ek])fo.douleur=null; render()}}
@@ -2325,7 +2390,8 @@ app.addEventListener('click',function(e){
 app.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='lg-code'){var b=app.querySelector('[data-act="login"]'); if(b)b.click(); return} if(e.key==='Enter'){var tr=e.target.closest('tr[data-act]'); if(tr){tr.click()}}});
 app.addEventListener('input',function(e){var t=e.target;
   if(t.id==='lg-code')S.lg=t.value;   // le code tapé survit à un réaffichage de l'écran
-  else if(t.id==='f-dur'){S.form.duree=t.value; var L=num(t.value)!=null?num(t.value)*S.form.rpe:null; var c=document.getElementById('f-charge'); if(c)c.textContent=(L!=null?fmtN(L):'–')+' UA'; var fo=document.getElementById('f-form'); if(fo)fo.textContent='RPE '+S.form.rpe+' × '+(t.value||'?')+' min'}
+  else if(t.id==='f-dur'){S.form.duree=t.value; majChargeForm('i')}
+  else if(t.id==='f-dur-r'){S.form.duree=t.value==='0'?'':t.value; majChargeForm('r')}
   else if(t.id==='f-date')S.form.date=t.value;
   else if(t.id==='f-com')S.form.comment=t.value;
   else if(t.id==='f-int')S.form.intitule=t.value;

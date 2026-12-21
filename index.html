@@ -630,12 +630,18 @@ details.mois details.prog{background:var(--bg)}
 .mt-zones i{width:10px; height:10px; border-radius:3px; flex:none}
 .mt-zones .mt-v{margin-left:auto; font-weight:600; white-space:nowrap}
 .mt-barre .z1,.mt-zones .z1{background:var(--z1)} .mt-barre .z2,.mt-zones .z2{background:var(--z2)} .mt-barre .z3,.mt-zones .z3{background:var(--z3)} .mt-barre .z4,.mt-zones .z4{background:var(--z4)} .mt-barre .z5,.mt-zones .z5{background:var(--z5)}
-/* montre, semaine par semaine : deux barres par semaine (charge FC, charge RPE), puis Z4-Z5 */
-.mt-paire{display:flex; align-items:flex-end; gap:3px; width:100%; flex:1}
-.mt-paire .bar{flex:1; width:auto}
-html .bar.mt-bfc,.dot.mt-bfc{background:var(--z5)} html .bar.mt-bua,.dot.mt-bua{background:var(--bar-past,#8A94A6)} html .bar.mt-bz{background:var(--z4)}
-html .bar.mt-bfc.empty,html .bar.mt-bua.empty{background:var(--line)}
-.mt-duo .bar-col{justify-content:flex-end}
+/* montre, semaine par semaine (21/12 refaite) : une barre grise = charge RPE, valeur écrite ; pastille rouge au-dessus = montre */
+.mt-sem{display:flex; gap:6px; align-items:stretch}
+.mt-col{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px}
+.mt-pas{height:34px; width:100%; display:flex; align-items:flex-end; justify-content:center}
+.mt-pastille{background:var(--z5); color:#fff; border-radius:6px; padding:3px 2px; text-align:center; line-height:1.15; font-size:11px; font-weight:700; width:100%; max-width:70px; white-space:nowrap; overflow:hidden}
+.mt-pastille small{display:block; font-weight:500; font-size:9.5px; opacity:.92}
+.mt-sans{font-size:9.5px; line-height:1.15; color:var(--muted); text-align:center; opacity:.75}
+.mt-zone{height:96px; width:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px}
+.mt-val{font-size:10.5px; font-weight:600; white-space:nowrap}
+html .mt-col .bar,.dot.mt-bua{background:var(--bar-past,#8A94A6)} html .mt-col .bar.empty{background:var(--line)} .dot.mt-bfc{background:var(--z5)}
+.mt-date{font-size:11px; white-space:nowrap; color:var(--muted)} .mt-col.cur .mt-date{color:inherit; font-weight:700}
+@media (max-width:480px){.mt-sem{gap:3px} .mt-val{font-size:9.5px} .mt-pastille{font-size:10px} .mt-pastille small,.mt-sans{font-size:8.5px} .mt-date{font-size:10px}}
 table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{padding:6px 5px; white-space:nowrap} table.mt-tab th{font-size:11px}
 .mt-courbe{display:block; width:100%; height:90px; background:var(--fond-anneaux-2,rgba(127,127,127,.08)); border-radius:8px}
 .mt-courbe .z1{fill:var(--z1)} .mt-courbe .z2{fill:var(--z2)} .mt-courbe .z3{fill:var(--z3)} .mt-courbe .z4{fill:var(--z4)} .mt-courbe .z5{fill:var(--z5)}
@@ -700,7 +706,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='21/12 · chiffres bornés';
+var VERSION='21/12 · montre claire';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='21/12 · fausses portes';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -848,18 +854,21 @@ function montreSemCard(se,pourAthlete){
   var w=montreSemaines(se||[],today(),8), tot=w.reduce(function(a,x){return a+x.nM},0);
   var debut='<div class="card stack" style="gap:12px'+(pourAthlete?'':';margin-top:12px')+'"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:'+(pourAthlete?17:16)+'px">Montre : semaine par semaine</h3><span class="tiny muted">8 semaines</span></div>';
   if(!tot)return pourAthlete?'':debut+'<p class="small muted" style="margin:0">Aucune séance importée avec la FC sur 8 semaines.</p></div>';
-  var mF=Math.max.apply(null,w.map(function(x){return x.fc}).concat([1])), mU=Math.max.apply(null,w.map(function(x){return x.ua}).concat([1])), H=100;
-  var duo='<div class="bars sem mt-duo" style="height:'+(H+22)+'px">'+w.map(function(x){
-    var hf=x.fc>0?Math.max(5,Math.round(x.fc/mF*H)):3, hu=x.ua>0?Math.max(5,Math.round(x.ua/mU*H)):3;
-    return '<div class="bar-col"><div class="mt-paire"><div class="bar mt-bfc'+(x.fc>0?'':' empty')+'" style="height:'+hf+'px" title="Charge FC '+fmtN(x.fc)+'"></div><div class="bar mt-bua'+(x.ua>0?'':' empty')+'" style="height:'+hu+'px" title="Charge RPE '+fmtN(x.ua)+' UA"></div></div><span class="tiny muted">'+esc(fmtDate(x.start).slice(0,5))+'</span></div>'}).join('')+'</div>';
-  var z=bars(w.map(function(x){return {v:x.z45,start:x.start,cur:x.cur}}),70,function(x){return fmtDate(x.start).slice(0,5)},function(){return 'mt-bz'},function(x){return x.v+' min en Z4-Z5'},'sem');
-  var tab='<details class="montre-tours"><summary class="tiny blue-t">Chiffres semaine par semaine</summary><div class="tablebox" style="margin-top:6px"><table class="mt-tab"><thead><tr><th>Semaine</th><th style="text-align:right">Charge FC</th><th style="text-align:right">RPE (UA)</th><th style="text-align:right">Z4-Z5</th><th style="text-align:right">Montre</th></tr></thead><tbody>'+
-    w.slice().reverse().map(function(x){return '<tr><td>'+esc(fmtDate(x.start).slice(0,5))+(x.cur?' <span class="muted">•</span>':'')+'</td><td class="n">'+(x.nM?fmtN(x.fc):'–')+'</td><td class="n">'+(x.n?fmtN(x.ua):'–')+'</td><td class="n">'+(x.nM?x.z45+' min':'–')+'</td><td class="n">'+x.nM+' / '+x.n+'</td></tr>'}).join('')+'</tbody></table></div><div class="tiny muted" style="margin-top:4px">• semaine en cours. « Montre » : séances avec la FC / toutes les séances.</div></details>';
-  return debut+'<div class="tiny" style="font-weight:600">Charge FC et charge RPE</div>'+duo+
-    '<div class="legend"><span><span class="dot mt-bfc"></span>Charge FC (séances avec montre)</span><span><span class="dot mt-bua"></span>Charge RPE (toutes les séances)</span></div>'+
-    '<div class="tiny muted">Chaque charge a sa propre échelle : compare la forme des deux séries d\'une semaine à l\'autre, pas leurs hauteurs entre elles.</div>'+
-    '<div class="tiny" style="font-weight:600;margin-top:4px">Temps en Z4-Z5 (au-dessus de 80 % de la FC max, minutes)</div>'+z+tab+
-    '<div class="tiny muted">'+tot+' séance'+(tot>1?'s':'')+' avec la FC sur 8 semaines. Une semaine sans montre n\'a pas de charge FC : ce n\'est pas une semaine sans effort.</div></div>'}
+  // 21/12/2026 (sa remarque « est-ce vraiment clair ? ») : plus de barres rouges / orange sur leur propre échelle (une seule
+  // semaine avec montre remplissait tout le graphique et se comparait à tort aux barres grises). Un seul graphique : la charge
+  // RPE (toutes les séances), valeur écrite ; au-dessus, une pastille rouge avec les chiffres de la montre, ou « pas de montre ».
+  var mU=Math.max.apply(null,w.map(function(x){return x.ua}).concat([1])), H=78;
+  var graphe='<div class="mt-sem">'+w.map(function(x){
+    var h=x.ua>0?Math.max(5,Math.round(x.ua/mU*H)):3, d=esc(fmtDate(x.start).slice(0,5));
+    var p=x.nM?'<div class="mt-pastille" title="Semaine du '+d+' : charge montre '+fmtN(x.fc)+', '+x.z45+' min au-dessus de 80 % de la FC max ('+x.nM+' séance'+(x.nM>1?'s':'')+' avec montre sur '+x.n+')">'+fmtN(x.fc)+'<small>'+x.z45+' min</small></div>'
+      :(x.n?'<div class="mt-sans">pas de<br>montre</div>':'');
+    return '<div class="mt-col'+(x.cur?' cur':'')+'"><div class="mt-pas">'+p+'</div><div class="mt-zone">'+(x.n?'<span class="mt-val">'+fmtN(x.ua)+'</span>':'')+
+      '<div class="bar'+(x.ua>0?'':' empty')+'" style="height:'+h+'px" title="Charge RPE '+fmtN(x.ua)+' UA"></div></div><span class="mt-date">'+d+'</span></div>'}).join('')+'</div>';
+  var tab='<details class="montre-tours"><summary class="tiny blue-t">Le détail en tableau</summary><div class="tablebox" style="margin-top:6px"><table class="mt-tab"><thead><tr><th>Semaine</th><th style="text-align:right">Charge RPE</th><th style="text-align:right">Charge montre</th><th style="text-align:right">Min. intenses</th><th style="text-align:right">Avec montre</th></tr></thead><tbody>'+
+    w.slice().reverse().map(function(x){return '<tr><td>'+esc(fmtDate(x.start).slice(0,5))+(x.cur?' <span class="muted">•</span>':'')+'</td><td class="n">'+(x.n?fmtN(x.ua):'–')+'</td><td class="n">'+(x.nM?fmtN(x.fc):'–')+'</td><td class="n">'+(x.nM?x.z45+' min':'–')+'</td><td class="n">'+(x.n?x.nM+' sur '+x.n:'–')+'</td></tr>'}).join('')+'</tbody></table></div><div class="tiny muted" style="margin-top:4px">• semaine en cours. « Min. intenses » : minutes au-dessus de 80 % de la FC max. « Avec montre » : séances importées avec la FC sur toutes les séances de la semaine.</div></details>';
+  return debut+graphe+
+    '<div class="legend"><span><span class="dot mt-bua"></span>Charge RPE : durée × RPE, toutes les séances</span><span><span class="dot mt-bfc"></span>Montre : charge FC, et en dessous les minutes au-dessus de 80 % de la FC max</span></div>'+
+    '<div class="tiny muted">Les deux charges ne sont pas sur la même échelle : ne compare pas leurs chiffres entre eux, regarde comment chacune évolue d\'une semaine à l\'autre. '+tot+' séance'+(tot>1?'s':'')+' avec montre sur 8 semaines.</div>'+tab+'</div>'}
 
 
 // ---------- rendu athlète

@@ -3,8 +3,9 @@
 // Depuis la v3 (17/11/2026) : la page de l'app est TOUJOURS demandée d'abord à GitHub, une mise à jour se voit donc dès l'ouverture.
 // La copie du téléphone ne sert que sans réseau, ou si GitHub met plus de 3 secondes à répondre.
 // v4 (23/11/2026) : logo ajouté, icônes refaites avec le logo.
-var CACHE = 'suivi-athletes-v4';
-var FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.webp'];
+// v5 (21/12/2026) : nouveaux logos (logo-sombre.jpg, logo-blanc.jpg) et icônes refaites avec le nouveau logo.
+var CACHE = 'suivi-athletes-v5';
+var FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.webp', 'logo-sombre.jpg', 'logo-blanc.jpg'];
 var DELAI_RESEAU = 3000;
 
 self.addEventListener('install', function (e) {

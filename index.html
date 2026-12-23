@@ -725,6 +725,13 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 @media screen and (min-width:1400px){
   html[data-vue="ath"] .wrap.stack{max-width:1240px}
 }
+/* 23/12/2026 (sa capture sur un écran de 1 750-1 920 px : « l'espace n'est pas bien utilisé, polices trop petites, uniquement sur l'ordi ») :
+   sur les grands écrans, toute l'app est agrandie d'un coup (comme le zoom du navigateur) : texte, cartes et marges ensemble.
+   Écran seulement : l'impression de la fiche PDF n'est pas touchée. Téléphone et écrans < 1 500 px : rien ne change. */
+@media screen and (min-width:1500px){html{zoom:1.12}}
+@media screen and (min-width:1700px){html{zoom:1.2}}
+@media screen and (min-width:1880px){html{zoom:1.28}}
+@media screen and (min-width:2300px){html{zoom:1.5}}
 </style>
 </head>
 <body>
@@ -734,7 +741,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='23/12 · semaines en grand';
+var VERSION='23/12 · grand écran';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='21/12 · fausses portes';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app

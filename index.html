@@ -612,10 +612,10 @@ details.mois details.prog{background:var(--bg)}
 .card .ds-sem{background:none; border-radius:0; padding:0}
 .ds-sem>.ds-r:last-child>summary,.ds-sem>.ds-r:last-child>.ds-l,.ds-sem>.ds-r:last-child>.ds-c{border-bottom:0}
 .ds-t{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 0 7px; border-bottom:1.5px solid var(--ink)}
-.ds-t b{font-family:var(--display); font-weight:700; font-size:19px; letter-spacing:.4px}
+.ds-t b{font-family:var(--display); font-weight:700; font-size:23px; letter-spacing:.5px; line-height:1.05}
 /* 23/12/2026 (Bebas Neue, plus petit à taille égale) : titres des cartes de séance un peu plus grands */
 details.prog>summary>div>div:first-child{font-size:18px; letter-spacing:.4px}
-.ds-t span{font-size:12.5px; color:var(--muted); white-space:nowrap}
+.ds-t span{font-size:13.5px; color:var(--muted); white-space:nowrap}
 .ds-t+.seance-app{padding-top:10px}
 .ds-r>summary,.ds-l{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); list-style:none; cursor:pointer}
 .ds-l{cursor:default}
@@ -734,7 +734,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='23/12 · polices Bebas';
+var VERSION='23/12 · semaines en grand';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='21/12 · fausses portes';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -1523,7 +1523,8 @@ function planDetail(w,ci,avant,fini){
     '<div class="row between tiny muted"><span>Repos</span><span>Maximal</span></div>'+
     '<div class="tiny muted" style="margin-top:8px">Évalue la séance entière, environ 30 minutes après la fin.</div></div>'+
   (lignes?'<div class="sa-grp">'+lignes+'</div>':'')+
-  (mo&&!f.montre?'<p class="tiny muted sa-aide">Montre : fichier lu sur ton téléphone, jamais ton parcours GPS. Apple Watch : passe par une app qui exporte en .fit (ex. HealthFit).</p>':'')+
+  // 23/12/2026 (sa demande : « trop d'infos ») : l'aide sous la ligne Ma montre est retirée (elle reste dans le manuel)
+
   (mo&&S.montreErr?'<div class="notice">'+esc(S.montreErr)+'</div>':'')+
   (mo&&f.montre?montreForm(f):'')+
   (nPlus?'<details class="sa-grp sa-plus"'+(f.plus?' open':'')+'><summary class="sa-ligne"><span>Plus de détails<span class="tiny muted">facultatif</span></span><span class="sa-chev">'+nPlus+' question'+(nPlus>1?'s':'')+' ›</span></summary><div class="stack sa-plus-in">'+plus+'</div></details>':'')+

@@ -606,6 +606,31 @@ details.mois details.prog{background:var(--bg)}
 @media (max-width:480px){.bars.sem .bar-col:nth-child(odd) span{visibility:hidden}}
 /* ---------- lot 2 : séances saisies dans l'app, retour du préparateur */
 .seance-app+.seance-app{border-top:1px solid var(--line); padding-top:12px}
+/* 23/12/2026 (version B) : dernières séances rangées par semaine, une ligne par séance, détail au toucher */
+.ds-sem{display:flex; flex-direction:column; min-width:0; background:var(--fond-anneaux,var(--surface)); border-radius:12px; padding:8px 16px 4px}
+.card .ds-sem{background:none; border-radius:0; padding:0}
+.ds-sem>.ds-r:last-child>summary,.ds-sem>.ds-r:last-child>.ds-l,.ds-sem>.ds-r:last-child>.ds-c{border-bottom:0}
+.ds-t{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 0 7px; border-bottom:1.5px solid var(--ink)}
+.ds-t b{font-family:var(--display); font-weight:700; font-size:15px}
+.ds-t span{font-size:12.5px; color:var(--muted); white-space:nowrap}
+.ds-t+.seance-app{padding-top:10px}
+.ds-r>summary,.ds-l{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); list-style:none; cursor:pointer}
+.ds-l{cursor:default}
+.ds-r>summary::-webkit-details-marker{display:none}
+.ds-r[open]>summary{border-bottom:0; padding-bottom:4px}
+.ds-g{flex:1; min-width:0}
+.ds-g b{display:block; font-weight:600; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ds-g span{display:block; font-size:12.5px; color:var(--muted)}
+.ds-g .ds-mt{display:inline; margin-left:2px; font-size:12px; font-weight:600; color:var(--rouge-logo-t,var(--accent)); white-space:nowrap}
+.ds-g .ds-plus{display:inline-block; margin-left:2px; font-size:11.5px; line-height:1.5; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:0 6px; white-space:nowrap}
+.ds-ua{font-family:var(--display); font-weight:800; font-size:17px; min-width:42px; text-align:right}
+.ds-ch{width:12px; font-size:11px; color:var(--muted); transition:transform .15s}
+.ds-r[open] .ds-ch{transform:rotate(180deg)}
+.ds-c{display:flex; flex-direction:column; gap:8px; padding:2px 0 12px; border-bottom:1px solid var(--line)}
+.ds-sem>.retour{margin:8px 0 4px}
+.ver-l>summary{list-style:none; cursor:pointer}
+.ver-l>summary::-webkit-details-marker{display:none}
+.ver-l>div{margin-top:4px}
 .retour{flex-basis:100%; margin-top:8px; padding:8px 12px; border-left:3px solid var(--accent); background:var(--ok-bg); color:var(--ink); border-radius:0 10px 10px 0}
 .rep{display:flex; gap:2px; height:14px; border-radius:7px; overflow:hidden; background:var(--line)}
 .rep>span{display:block; height:100%}
@@ -706,7 +731,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='21/12 · montre claire';
+var VERSION='23/12 · séances par semaine';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='21/12 · fausses portes';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -726,7 +751,7 @@ function appliquerApparence(a){APPARENCE=a; THEME=a==='blanc'?'light':'gnb'; var
   var mt=document.querySelector('meta[name="theme-color"]'); if(mt)mt.content=COUL_BARRE[a]}
 function changerApparence(a){if(!COUL_BARRE[a])return; store('suivi_apparence',a==='blanc'?'blanc':null); appliquerApparence(a); render()}
 function nomApparence(a){for(var i=0;i<APPARENCES.length;i++)if(APPARENCES[i][0]===a)return APPARENCES[i][1]; return 'Sombre'}
-function apparenceChoix(){return '<div class="stack" style="gap:6px"><span class="tiny muted">Apparence de l\'app sur cet appareil</span><div class="seg">'+
+function apparenceChoix(){return '<div class="stack" style="gap:6px"><span class="tiny muted">Apparence</span><div class="seg">'+
   APPARENCES.map(function(x){return '<button data-act="apparence" data-v="'+x[0]+'" aria-pressed="'+(APPARENCE===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
 function apparenceSuivante(){for(var i=0;i<APPARENCES.length;i++)if(APPARENCES[i][0]===APPARENCE)return APPARENCES[(i+1)%APPARENCES.length][0]; return 'sombre'}
 appliquerApparence(APPARENCE);
@@ -852,7 +877,7 @@ function montreSemaines(se,ref,n){var monday=addDays(ref,-((ref.getDay()+6)%7)),
   return out}
 function montreSemCard(se,pourAthlete){
   var w=montreSemaines(se||[],today(),8), tot=w.reduce(function(a,x){return a+x.nM},0);
-  var debut='<div class="card stack" style="gap:12px'+(pourAthlete?'':';margin-top:12px')+'"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:'+(pourAthlete?17:16)+'px">Montre : semaine par semaine</h3><span class="tiny muted">8 semaines</span></div>';
+  var debut='<div class="card stack" style="gap:12px'+(pourAthlete?'':';margin-top:12px')+'"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:'+(pourAthlete?17:16)+'px">Montre</h3><span class="tiny muted">8 semaines</span></div>';
   if(!tot)return pourAthlete?'':debut+'<p class="small muted" style="margin:0">Aucune séance importée avec la FC sur 8 semaines.</p></div>';
   // 21/12/2026 (sa remarque « est-ce vraiment clair ? ») : plus de barres rouges / orange sur leur propre échelle (une seule
   // semaine avec montre remplissait tout le graphique et se comparait à tort aux barres grises). Un seul graphique : la charge
@@ -867,8 +892,9 @@ function montreSemCard(se,pourAthlete){
   var tab='<details class="montre-tours"><summary class="tiny blue-t">Le détail en tableau</summary><div class="tablebox" style="margin-top:6px"><table class="mt-tab"><thead><tr><th>Semaine</th><th style="text-align:right">Charge RPE</th><th style="text-align:right">Charge montre</th><th style="text-align:right">Min. intenses</th><th style="text-align:right">Avec montre</th></tr></thead><tbody>'+
     w.slice().reverse().map(function(x){return '<tr><td>'+esc(fmtDate(x.start).slice(0,5))+(x.cur?' <span class="muted">•</span>':'')+'</td><td class="n">'+(x.n?fmtN(x.ua):'–')+'</td><td class="n">'+(x.nM?fmtN(x.fc):'–')+'</td><td class="n">'+(x.nM?x.z45+' min':'–')+'</td><td class="n">'+(x.n?x.nM+' sur '+x.n:'–')+'</td></tr>'}).join('')+'</tbody></table></div><div class="tiny muted" style="margin-top:4px">• semaine en cours. « Min. intenses » : minutes au-dessus de 80 % de la FC max. « Avec montre » : séances importées avec la FC sur toutes les séances de la semaine.</div></details>';
   return debut+graphe+
-    '<div class="legend"><span><span class="dot mt-bua"></span>Charge RPE : durée × RPE, toutes les séances</span><span><span class="dot mt-bfc"></span>Montre : charge FC, et en dessous les minutes au-dessus de 80 % de la FC max</span></div>'+
-    '<div class="tiny muted">Les deux charges ne sont pas sur la même échelle : ne compare pas leurs chiffres entre eux, regarde comment chacune évolue d\'une semaine à l\'autre. '+tot+' séance'+(tot>1?'s':'')+' avec montre sur 8 semaines.</div>'+tab+'</div>'}
+    // 23/12/2026 (sa remarque « les écritures font trop IA ») : légende et note raccourcies, l'explication est dans le manuel
+    '<div class="legend"><span><span class="dot mt-bua"></span>Charge RPE</span><span><span class="dot mt-bfc"></span>Charge FC / min &gt; 80 % FC max</span></div>'+
+    '<div class="tiny muted">'+tot+' séance'+(tot>1?'s':'')+' avec montre sur 8 semaines.</div>'+tab+'</div>'}
 
 
 // ---------- rendu athlète
@@ -1794,8 +1820,8 @@ function montreEnvoi(m){var mo={}; CLES_MONTRE.forEach(function(k){if(m[k]!=null
 function montreAjoutable(s){return !!(s&&s.id&&/^APP-/.test(s.id)&&!s.routine&&actif('montre')&&peutFinir(s)&&!modifiable(s))}
 function limiteMontre(s){var d=addDays(parseKey(s.date),14); return key(d)===key(today())?'à aujourd\'hui':'au '+fmtDate(d).slice(0,5)}
 function boutonAjoutMontre(s,petit){var enc=S.montreAjout===s.id;
-  return '<button class="btn ghost'+(petit?'" style="height:32px;padding:0 12px;font-size:12px;align-self:flex-start"':' full"')+' data-act="montreChoisir" data-v="aj:'+esc(s.id)+'"'+(enc||S.montreAjout?' disabled':'')+'>⌚ '+(enc?'Envoi des données de la montre…':(s.montre?'Remplacer':'Ajouter')+' les données de ma montre')+'</button>'+
-    '<div class="tiny muted">Possible jusqu\''+esc(limiteMontre(s))+'. Ta durée et ton RPE ne changent pas.</div>'}
+  return '<button class="btn ghost'+(petit?'" style="height:32px;padding:0 12px;font-size:12px;align-self:flex-start"':' full"')+' data-act="montreChoisir" data-v="aj:'+esc(s.id)+'"'+(enc||S.montreAjout?' disabled':'')+'>⌚ '+(enc?'Envoi des données de la montre…':petit?(s.montre?'Changer le fichier de la montre':'Ajouter le fichier de ma montre'):(s.montre?'Remplacer':'Ajouter')+' les données de ma montre')+'</button>'+
+    (petit?'<div class="tiny muted">Jusqu\''+esc(limiteMontre(s))+'</div>':'<div class="tiny muted">Possible jusqu\''+esc(limiteMontre(s))+'. Ta durée et ton RPE ne changent pas.</div>')}
 function ajouterMontreSeance(file,id){var se=(S.mySeances||[]).filter(function(x){return x.id===id})[0];
   if(!se){toast('Séance introuvable : touche ↻ Actualiser.');return}
   S.montreAjout=id; render();
@@ -1941,6 +1967,33 @@ function athWellness(){
   '<div><label class="lab" for="w-dur">Durée du sommeil (heures)</label><input id="w-dur" type="number" inputmode="decimal" step="0.5" min="0" max="16" class="field" value="'+esc(f.duree==null?'':f.duree)+'"></div>'+wellnessPlus()+
   '<button class="btn primary full" data-act="saveW"'+(all&&!S.busy?'':' disabled')+'>'+(E.st==='corr'?'Corriger':'Enregistrer')+'</button></div>';
 }
+// ---------- 23/12/2026 (version B choisie : « par semaine ») : dernières séances rangées par semaine, total en tête,
+// une ligne par séance, le détail (montre, réponses, Modifier) s'ouvre au toucher. Les semaines des 8 dernières séances sont montrées en entier.
+var JOURS_C=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+function semainesSeances(recent,toutes){
+  var ref=key(today()), vus={}, out=[];
+  recent.forEach(function(s){var lu=lundiDe(parseKey(s.date)), k=key(lu); if(vus[k])return; vus[k]=1;
+    var fin=key(addDays(lu,6)), l=(toutes||[]).filter(function(x){return x.date>=k&&x.date<=fin&&x.date<=ref}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+    out.push({lundi:lu,l:l,ua:l.reduce(function(a,x){var L=load(x); return a+(L||0)},0)})});
+  return out}
+function enteteSemaine(g){var d=g.lundi, n=g.l.length;
+  return '<div class="ds-t"><b>Semaine du '+d.getDate()+' '+esc(d.toLocaleDateString('fr-FR',{month:'short'}))+'</b><span>'+n+' séance'+(n>1?'s':'')+' · '+fmtN(g.ua)+' UA</span></div>'}
+function metaSeance(s,avecType){var d=parseKey(s.date), t=[JOURS_C[d.getDay()]+' '+d.getDate()];
+  if(avecType&&s.intitule&&s.type&&s.type!==s.intitule)t.push(s.type);
+  if(num(s.duree)!=null)t.push(s.duree+' min'); if(num(s.rpe)!=null)t.push('RPE '+s.rpe);
+  return t.map(function(x){return String(x).replace(/ /g,'\u00a0')}).join(' · ')}   // « RPE 7 » jamais coupé en fin de ligne
+function ligneSeance(s,lus,i){
+  var m=voit('montre')&&s.montre&&s.montre.src?s.montre:null, fc=m&&(num(m.fcm)||num(m.fcx)), L=load(s);
+  var plus=(voit('ressenti')||voit('rpe2'))?plusSeance(s):'', vid=lienVideo(s), nv=s.id&&s.retour&&!lus[cleRetour(s)];
+  var ajout=!S.invite&&montreAjoutable(s), modif=!S.invite&&modifiable(s);
+  var tag=m?'<span class="ds-mt">⌚'+(fc?' FC '+fc:'')+'</span>':ajout?'<span class="ds-plus">+ montre</span>':'';
+  var corps=(plus?'<div class="tiny muted">'+esc(plus)+'</div>':'')+(vid?'<div class="tiny">'+vid+'</div>':'')+(m?montreHtml(m,s.id):'')+
+    (modif?'<div><button class="btn ghost" style="height:32px;padding:0 12px;font-size:12px" data-act="editSeance" data-v="'+esc(s.id)+'">Modifier</button> <span class="tiny muted">jusqu\'à '+esc(finModif(s))+'</span></div>':
+     ajout?'<div class="stack" style="gap:4px">'+boutonAjoutMontre(s,true)+'</div>':'');
+  var tete='<div class="ds-g"><b>'+esc(s.intitule||s.type||'Séance')+'</b><span>'+esc(metaSeance(s,true))+(tag?' '+tag:'')+'</span></div><b class="ds-ua blue-t">'+(L==null?'–':fmtN(L))+'</b>';
+  var ret=s.retour?'<div class="retour"><div class="tiny" style="font-weight:600">Retour de ton préparateur'+(nv?' <span class="pill s-ok" style="font-size:11px;padding:1px 7px">Nouveau</span>':'')+'</div><div class="small" style="white-space:pre-wrap">'+esc(s.retour)+'</div></div>':'';
+  return (corps?'<details class="ds-r" data-id="ds-'+esc(s.id||s.date+'-'+i)+'"><summary>'+tete+'<span class="ds-ch" aria-hidden="true">▾</span></summary><div class="ds-c">'+corps+'</div></details>'
+    :'<div class="ds-r"><div class="ds-l">'+tete+'<span class="ds-ch" aria-hidden="true"></span></div></div>')+ret}
 function athProgress(){
   var ref=today(), wk=weekly(S.mySeances,ref,8), recent=S.mySeances.filter(function(s){return s.date<=key(today())}).sort(function(a,b){return a.date<b.date?1:-1}).slice(0,8);
   var wl=[], lus=retoursLus(); for(var i=13;i>=0;i--){var d=addDays(ref,-i), w=S.myWellness.filter(function(x){return x.date===key(d)})[0]; wl.push({d:d,v:w?(wscore(w)||0):0})}
@@ -1953,14 +2006,12 @@ function athProgress(){
   return '<div class="wrap stack"><h1 class="title">'+(S.invite?'Progrès':'Mes progrès')+'</h1>'+
   (S.invite?'':'<div class="seg"><button data-act="ptab" data-v="charge" aria-pressed="'+(S.progTab==='charge')+'">Charge</button><button data-act="ptab" data-v="wellness" aria-pressed="'+(S.progTab==='wellness')+'">Wellness</button></div>')+chart+
   apparenceChoix()+
-  '<div class="row" style="gap:10px;align-items:center"><span class="tiny muted">Version '+VERSION+' · script '+esc(S.vs||'ancien')+(S.vs!==SCRIPT_MIN?' <b style="color:var(--alert-bg)">(script pas à jour : Déployer &gt; Nouvelle version)</b>':'')+(S.chrono?' · page '+(S.chrono.page/1000).toFixed(1)+' s · données '+(S.chrono.total/1000).toFixed(1)+' s (Sheet '+(S.chrono.serveur/1000).toFixed(1)+' s'+(S.chrono.memoire==null?'':', mémoire : '+(S.chrono.memoire?'oui':'non'))+')'+
-    (S.chrono.etapes?' · '+Object.keys(S.chrono.etapes).map(function(k){return k+' '+(S.chrono.etapes[k]/1000).toFixed(1)}).join(' / '):''):'')+'</span></div><h3 style="font-size:17px">Dernières séances</h3><div class="list">'+(recent.length?recent.map(function(s){var plus=(voit('ressenti')||voit('rpe2'))?plusSeance(s):'', vid=lienVideo(s), nv=s.id&&s.retour&&!lus[cleRetour(s)];
-      return '<div class="item" style="flex-wrap:wrap"><div style="flex:1;min-width:0"><div style="font-weight:600">'+esc(s.intitule||s.type)+'</div><div class="tiny muted">'+esc(fmtDate(parseKey(s.date)))+' · '+esc(s.type)+' · '+esc(s.duree)+' min, RPE '+esc(s.rpe)+'</div>'+
-        (plus?'<div class="tiny muted">'+esc(plus)+'</div>':'')+(vid?'<div class="tiny">'+vid+'</div>':'')+(voit('montre')?montreHtml(s.montre,s.id):'')+
-        (!S.invite&&modifiable(s)?'<div style="margin-top:6px"><button class="btn ghost" style="height:32px;padding:0 12px;font-size:12px" data-act="editSeance" data-v="'+esc(s.id)+'">Modifier</button> <span class="tiny muted">jusqu\'à '+esc(finModif(s))+'</span></div>':
-         !S.invite&&montreAjoutable(s)?'<div class="stack" style="gap:4px;margin-top:6px">'+boutonAjoutMontre(s,true)+'</div>':'')+
-        '</div><span class="blue-t" style="font-family:var(--display);font-weight:800">'+fmtN(load(s))+' UA</span>'+
-        (s.retour?'<div class="retour"><div class="tiny" style="font-weight:600">Retour de ton préparateur'+(nv?' <span class="pill s-ok" style="font-size:11px;padding:1px 7px">Nouveau</span>':'')+'</div><div class="small" style="white-space:pre-wrap">'+esc(s.retour)+'</div></div>':'')+'</div>'}).join(''):'<p class="muted">Aucune séance pour l\'instant. Ajoute la première depuis l\'onglet Séance.</p>')+'</div>'+
+  // 23/12/2026 : la ligne de version ne montre plus que la version ; le chronomètre et le script s'ouvrent en la touchant
+  '<details class="ver-l" data-id="ver"><summary class="tiny muted">Version '+VERSION+(S.vs!==SCRIPT_MIN?' <b style="color:var(--alert-bg)">(script pas à jour : Déployer &gt; Nouvelle version)</b>':'')+'</summary><div class="tiny muted">Script '+esc(S.vs||'ancien')+(S.chrono?' · page '+(S.chrono.page/1000).toFixed(1)+' s · données '+(S.chrono.total/1000).toFixed(1)+' s (Sheet '+(S.chrono.serveur/1000).toFixed(1)+' s'+(S.chrono.memoire==null?'':', mémoire : '+(S.chrono.memoire?'oui':'non'))+')'+
+    (S.chrono.etapes?' · '+Object.keys(S.chrono.etapes).map(function(k){return k+' '+(S.chrono.etapes[k]/1000).toFixed(1)}).join(' / '):''):'')+'</div></details><h3 style="font-size:17px">Dernières séances</h3>'+
+  (recent.length?'<div class="list">'+semainesSeances(recent,S.mySeances).map(function(g){
+      return '<div class="ds-sem">'+enteteSemaine(g)+g.l.map(function(s,i){return ligneSeance(s,lus,i)}).join('')+'</div>'}).join('')+'</div>'
+   :'<p class="muted">Aucune séance pour l\'instant. Ajoute la première depuis l\'onglet Saisir.</p>')+
   '<div class="signature" role="img" aria-label="GnB Performance"><i class="lg-plein"></i></div></div>';
 }
 
@@ -2096,14 +2147,15 @@ function sur(nom,f){try{return f()}catch(e){return '<div class="card small" styl
 // ---------- lot 2 : séances saisies par l'athlète dans l'app (ses réponses, sa vidéo) et ton retour
 function seancesAppCard(r){
   var ref=key(today()), ret=outilDe(r.id,'retour'), ed=S.retourEdit;
-  var l=r.se.filter(function(s){return s.id&&s.date<=ref}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)}).slice(0,6);
+  var appS=r.se.filter(function(s){return s.id&&s.date<=ref}), l=appS.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1)}).slice(0,6);
   if(!l.length){
     var outS=['ressenti','rpe2','video','montre','retour'].filter(function(k){return outilDe(r.id,k)!=='off'});
     if(!outS.length)return '';
     return '<div class="card stack" style="gap:8px;margin-top:12px"><h3 style="font-size:16px">Séances saisies dans l\'app</h3><p class="small muted" style="margin:0">'+esc(r.name)+' n\'a encore saisi aucune séance dans l\'app. Ses séances, ses réponses en plus et ta zone de retour apparaîtront ici dès la première.</p></div>'}
   return '<div class="card stack" style="gap:14px;margin-top:12px"><div class="row between" style="flex-wrap:wrap"><h3 style="font-size:16px">Séances saisies dans l\'app</h3><span class="tiny muted">'+(ret==='athlete'?'Ton retour est lu par l\'athlète':ret==='coach'?'Ton retour reste privé':'Retour désactivé')+'</span></div>'+
-   l.map(function(s){var plus=plusSeance(s), vid=lienVideo(s), enCours=ed&&ed.id===s.id&&ed.athId===r.id;
-     return '<div class="seance-app"><div class="row between small" style="gap:10px"><span style="font-weight:600">'+esc(fmtDate(parseKey(s.date)))+' · '+esc(s.type||'Séance')+'</span><b class="blue-t" style="white-space:nowrap">'+fmtN(load(s))+' UA</b></div>'+
+   // 23/12/2026 : rangées par semaine comme chez l'athlète (en-tête : séances saisies dans l'app cette semaine-là et leur charge)
+   semainesSeances(l,appS).map(function(g){return '<div class="ds-sem">'+enteteSemaine(g)+g.l.map(function(s){var plus=plusSeance(s), vid=lienVideo(s), enCours=ed&&ed.id===s.id&&ed.athId===r.id;
+     return '<div class="seance-app"><div class="row between small" style="gap:10px"><span style="font-weight:600">'+esc(metaSeance(s,false).split(' · ')[0])+' · '+esc(s.type||'Séance')+'</span><b class="blue-t" style="white-space:nowrap">'+fmtN(load(s))+' UA</b></div>'+
        '<div class="tiny muted">'+esc(s.duree)+' min · RPE '+esc(s.rpe)+(plus?' · '+esc(plus):'')+'</div>'+
        montreHtml(s.montre,'c-'+s.id,num(s.duree)!=null&&num(s.rpe)!=null?load(s):null)+
        (s.comment?'<div class="small" style="white-space:pre-wrap">« '+esc(s.comment)+' »</div>':'')+(vid?'<div class="small">'+vid+'</div>':'')+
@@ -2112,7 +2164,7 @@ function seancesAppCard(r){
            '<textarea id="rt-texte" class="field" maxlength="600" placeholder="Ce qui était bien, ce qu\'il faut ajuster…">'+esc(ed.texte)+'</textarea>'+
            '<div class="row" style="gap:8px"><button class="btn primary" style="height:40px" data-act="retourSave"'+(S.busy?' disabled':'')+'>Enregistrer</button><button class="btn ghost" style="height:40px" data-act="retourCancel">Annuler</button></div></div>'
          :(s.retour?'<div class="retour"><div class="tiny" style="font-weight:600">'+(ret==='athlete'?'Ton retour':'Ta note privée')+'</div><div class="small" style="white-space:pre-wrap">'+esc(s.retour)+'</div></div>':'')+
-          '<div style="margin-top:6px"><button class="btn ghost" style="height:36px;font-size:13px" data-act="retourEdit" data-a="'+esc(r.id)+'" data-v="'+esc(s.id)+'" data-t="'+esc(s.retour||'')+'">'+(s.retour?'Modifier':'Écrire un retour')+'</button></div>')+'</div>'}).join('')+'</div>'}
+          '<div style="margin-top:6px"><button class="btn ghost" style="height:36px;font-size:13px" data-act="retourEdit" data-a="'+esc(r.id)+'" data-v="'+esc(s.id)+'" data-t="'+esc(s.retour||'')+'">'+(s.retour?'Modifier':'Écrire un retour')+'</button></div>')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}
 function saveRetour(){
   var ed=S.retourEdit, ro=S.roster; if(!ed||!ro)return;
   S.busy=true; render();

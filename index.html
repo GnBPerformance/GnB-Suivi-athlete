@@ -10,7 +10,8 @@ try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAtt
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=IBM+Plex+Sans:wght@400;500;600&family=Saira:ital,wdth,wght@0,100..125,600..800;1,100..125,600..800&display=swap">
+<!-- 23/12/2026 (son choix, proposition 3) : Bebas Neue pour les titres et les chiffres, Barlow pour le texte -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bebas+Neue&display=swap">
 <style>
 :root{
   --bg:#F2F3EF; --surface:#FFFFFF; --line:#E1E3DC; --ink:#15181D; --muted:#5B616B;
@@ -22,8 +23,8 @@ try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAtt
   --f-ok:#2E7D5B; --f-warn:#C2620F; --f-alert:#A3341A; --f-na:#9AA0A8;
   --ty-1:#2346C8; --ty-2:#2E7D5B; --ty-3:#C2620F; --ty-4:#8A919C;
   --ph-ech-c:#C2620F; --ph-ech-bg:#FDF2E6; --ph-corps-c:#2346C8; --ph-corps-bg:#F1F4FD; --ph-calme-c:#2E7D5B; --ph-calme-bg:#EBF6F0;
-  --display:'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --body:'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --display:'Bebas Neue', 'Arial Narrow', Arial, sans-serif;
+  --body:'Barlow', 'Segoe UI', system-ui, sans-serif;
   box-sizing:border-box;
   padding-bottom:env(safe-area-inset-bottom,0px);   /* le haut (encoche du téléphone) est géré par le bandeau .topbar */
 }
@@ -123,18 +124,18 @@ try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAtt
 /* (29/11/2026 : style « Bento » retiré, l'app est figée en « Anneaux » + couleurs GnB pour tout le monde) */
 /* ---------- style « Anneaux » (17/11/2026, 3e choix à l'essai, idée G) : pas de boîtes, des listes épurées séparées par des filets,
    des anneaux de la semaine en haut de l'Accueil (anneauxCard), titres en écriture normale (pas de majuscules), chiffres étroits */
-/* 23/11/2026, à sa demande : Anneaux prend les polices de Bento (titres et chiffres en Barlow Condensed, titres de page en capitales ;
-   en thème GnB, titres de page en Saira italique comme en Bento). Avant : titres en IBM Plex Sans, écriture normale. */
-[data-style="anneaux"]{--display:'Barlow Condensed','Archivo','Helvetica Neue',Arial,sans-serif}
+/* polices : depuis le 23/12/2026 (son choix), Bebas Neue (titres, chiffres) + Barlow (texte). Avant : Barlow Condensed, Saira italique, IBM Plex Sans. */
+/* 23/12/2026 : Bebas Neue (une seule graisse) : pas de faux gras fabriqué par le navigateur */
+[data-style="anneaux"]{--display:'Bebas Neue','Arial Narrow',Arial,sans-serif; font-synthesis:none}
 [data-style="anneaux"] .sect h2{font-size:24px; text-transform:uppercase; letter-spacing:.3px}
 [data-style="anneaux"] h1.title{text-transform:uppercase; font-size:34px; letter-spacing:.2px; line-height:1}
-[data-style="anneaux"] h3{font-weight:700; font-size:19px!important; letter-spacing:.2px}
+[data-style="anneaux"] h3{font-weight:400; font-size:21px!important; letter-spacing:.5px}
 [data-style="anneaux"] .big{font-size:48px; letter-spacing:-.5px}
 [data-style="anneaux"] .btn{font-family:var(--body)}
 [data-style="anneaux"] .num{font-size:19px}
 [data-style="anneaux"] .kpi b{font-size:30px}
 [data-style="anneaux"] .bars.sem .bar-col span,[data-style="anneaux"] .bar-col span{font-family:var(--body)}
-[data-style="anneaux"] .big,[data-style="anneaux"] .kpi b,[data-style="anneaux"] .anneau-c{font-family:'Barlow Condensed','Archivo',Arial,sans-serif; font-weight:800}
+[data-style="anneaux"] .big,[data-style="anneaux"] .kpi b,[data-style="anneaux"] .anneau-c{font-family:var(--display); font-weight:400; letter-spacing:.3px}
 /* 23/11/2026, à sa demande : chaque bloc garde la mise en page Anneaux mais sur un fond légèrement grisé (comme Bento), sans contour */
 [data-style="anneaux"]{--fond-anneaux:var(--surface); --fond-anneaux-2:var(--seg)}
 [data-style="anneaux"][data-theme="gnb"]{--fond-anneaux:#16161A; --fond-anneaux-2:#1E1E23}
@@ -193,8 +194,8 @@ try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAtt
 @media (prefers-reduced-motion:no-preference){.splash .lg-plein{animation:respire 1.8s ease-in-out infinite}}
 @keyframes respire{50%{opacity:.55}}
 /* thème GnB : titres en italique épais comme le logo, soulignés d'un trait rouge incliné */
-:is([data-theme="gnb"],[data-ver="blanc"]) h1.title{font-family:'Saira','Barlow Condensed',Arial,sans-serif; font-style:italic; font-weight:800; font-stretch:100%; letter-spacing:-.2px}
-:is([data-theme="gnb"],[data-ver="blanc"]):is([data-style="bento"],[data-style="anneaux"]) h1.title{font-size:30px; letter-spacing:0}
+:is([data-theme="gnb"],[data-ver="blanc"]) h1.title{font-family:var(--display); font-style:normal; font-weight:400; letter-spacing:.6px}
+:is([data-theme="gnb"],[data-ver="blanc"]):is([data-style="bento"],[data-style="anneaux"]) h1.title{font-size:38px; letter-spacing:.6px}
 :is([data-theme="gnb"],[data-ver="blanc"]) h1.title::after{content:""; display:block; width:38px; height:4px; margin-top:8px; background:linear-gradient(90deg,#E1161E,var(--rouge-logo)); transform:skewX(-24deg); transform-origin:left bottom}
 /* en-tête de l'Accueil et de la vue préparateur : le loup en filigrane à droite, lueur rouge */
 [data-theme="gnb"] .hero{position:relative; overflow:hidden; isolation:isolate; padding:14px 14px 16px; border-radius:8px;
@@ -214,7 +215,7 @@ try{(function(a,h){if(a==='blanc'){h.setAttribute('data-theme','light');h.setAtt
 .signature{display:flex; justify-content:center; padding:18px 0 4px}
 .signature .lg-plein{--s:.2; opacity:.8}   /* l'opacité sur le logo lui-même : sur le cadre, elle isolerait le logo et ferait réapparaître son fond noir */
 /* boutons principaux : rouge du logo vers rouge vif, lettres italiques capitales */
-:is([data-theme="gnb"],[data-ver="blanc"]) .btn.primary{background:linear-gradient(100deg,#8E141B 0%,#D0161E 62%,#EE2A31 100%); font-family:'Saira',var(--body); font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.06em}
+:is([data-theme="gnb"],[data-ver="blanc"]) .btn.primary{background:linear-gradient(100deg,#8E141B 0%,#D0161E 62%,#EE2A31 100%); font-family:var(--display); font-style:normal; font-weight:400; font-size:18px; text-transform:uppercase; letter-spacing:.08em}
 /* carte rouge (« à faire ») : traits obliques discrets, comme les coups de pinceau du loup */
 :is([data-theme="gnb"],[data-ver="blanc"]) .card.accent{background:repeating-linear-gradient(-62deg,rgba(255,255,255,.04) 0 2px,transparent 2px 8px),linear-gradient(120deg,#8E141B 0%,#C8161E 55%,#E1161E 100%)}
 /* barre du bas : l'onglet ouvert a son icône rouge et un trait incliné au-dessus */
@@ -395,7 +396,7 @@ th{color:var(--accent)}
 #impression{position:absolute; left:-10000px; top:0; width:210mm; background:#FFFFFF; color:#111113}
 /* 07/12 soir : plus de réduction par « zoom » (à l'impression, la colonne de droite sortait de la page : cartes de droite plus étroites, QR coupés).
    La fiche garde la largeur exacte d'une page A4 ; pour tenir sur une page, elle passe par des tailles plus compactes (c1 à c3). */
-#impression .fiche{--ph:96px; --qr:76px; --qrt:64px; --fs:12px; --gap:10px; --pht:52px; width:210mm; background:#FFFFFF; color:#111113; font-family:'IBM Plex Sans',Arial,sans-serif; font-size:var(--fs); line-height:1.3}
+#impression .fiche{--ph:96px; --qr:76px; --qrt:64px; --fs:12px; --gap:10px; --pht:52px; width:210mm; background:#FFFFFF; color:#111113; font-family:'Barlow',Arial,sans-serif; font-synthesis:none; font-size:var(--fs); line-height:1.3}
 #impression .fiche.c1{--ph:80px; --qr:68px; --qrt:60px; --fs:11.5px; --gap:8px; --pht:46px}
 #impression .fiche.c2{--ph:66px; --qr:60px; --qrt:56px; --fs:11px; --gap:7px; --pht:40px}
 #impression .fiche.c3{--ph:54px; --qr:54px; --qrt:50px; --fs:10.5px; --gap:6px; --pht:34px}
@@ -415,19 +416,19 @@ th{color:var(--accent)}
 }
 .fi-tete{background:#0A0A0B; color:#FFFFFF; padding:14px 28px; display:flex; align-items:center; gap:22px}
 .fi-tete img{height:74px; width:132px; object-fit:contain}
-.fi-k{font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:14px; letter-spacing:2px; color:#FF4A50}
-.fi-date{font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:32px; line-height:1.05}
+.fi-k{font-family:'Bebas Neue',Arial,sans-serif; font-weight:400; font-size:16px; letter-spacing:2px; color:#FF4A50}
+.fi-date{font-family:'Bebas Neue',Arial,sans-serif; font-weight:400; letter-spacing:.5px; font-size:36px; line-height:1.05}
 .fi-sous{font-size:13px; color:#C9C9CF; margin-top:4px}
 .fi-info{display:flex; flex-direction:column; gap:6px; font-size:12px; text-align:right; flex:none} .fi-info span{color:#A1A1AA} .fi-info b{font-size:14px}
 .fi-barre{height:5px; background:#E1161E}
 .fi-corps{padding:14px 28px 4px}
 .fi-sec{margin-bottom:calc(var(--gap) + 2px)}
-.fi-h2{margin:0 0 8px; display:flex; align-items:center; gap:8px; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:19px; letter-spacing:1px; color:#111113; break-after:avoid}
+.fi-h2{margin:0 0 8px; display:flex; align-items:center; gap:8px; font-family:'Bebas Neue',Arial,sans-serif; font-weight:400; font-size:21px; letter-spacing:1px; color:#111113; break-after:avoid}
 .fi-h2 i{display:inline-block; width:5px; height:16px; background:#E1161E; transform:skewX(-20deg)}
-.fi-h2 span{font-family:'IBM Plex Sans',Arial,sans-serif; font-weight:500; font-size:12px; color:#5B5B63; letter-spacing:0}
+.fi-h2 span{font-family:'Barlow',Arial,sans-serif; font-weight:500; font-size:12px; color:#5B5B63; letter-spacing:0}
 .fi-tr{display:grid; grid-template-columns:24px 96px minmax(0,1fr) 46px 110px var(--qrt,64px) 26px; column-gap:10px; align-items:center; padding:5px 0; border-bottom:1px solid #E4E4E7; break-inside:avoid}
-.fi-th{border-bottom:2px solid #0A0A0B; padding-top:0; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.5px; color:#3F3F46; text-transform:uppercase}
-.fi-n{font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:15px; color:#A51C24}
+.fi-th{border-bottom:2px solid #0A0A0B; padding-top:0; font-family:'Bebas Neue',Arial,sans-serif; font-weight:400; font-size:14px; letter-spacing:.5px; color:#3F3F46; text-transform:uppercase}
+.fi-n{font-family:'Bebas Neue',Arial,sans-serif; font-weight:400; font-size:18px; color:#A51C24}
 .fi-tr img{width:96px; height:var(--pht); object-fit:contain; background:#FFFFFF}
 .fi-nom{font-weight:600; font-size:1.04em} .fi-cons{color:#52525B; font-size:.92em}
 .fi-box{width:13px; height:13px; border:1.5px solid #3F3F46; border-radius:2px}
@@ -436,8 +437,8 @@ th{color:var(--accent)}
 .fi-rang{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); margin-bottom:var(--gap); break-inside:avoid; page-break-inside:avoid}
 .fi-carte{border:1px solid #DCDCE0; border-radius:8px; overflow:hidden; display:flex; flex-direction:column; break-inside:avoid}
 .fi-ct{background:#0A0A0B; color:#FFFFFF; display:flex; align-items:center; gap:8px; padding:6px 10px}
-.fi-num{background:#E1161E; font-family:'Saira',Arial,sans-serif; font-style:italic; font-weight:800; font-size:14px; padding:0 7px; transform:skewX(-12deg)}
-.fi-cnom{flex:1; min-width:0; font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:16.5px; letter-spacing:.3px}
+.fi-num{background:#E1161E; font-family:'Bebas Neue',Arial,sans-serif; font-weight:400; font-size:17px; padding:0 7px; transform:skewX(-12deg)}
+.fi-cnom{flex:1; min-width:0; font-family:'Bebas Neue',Arial,sans-serif; font-weight:400; font-size:18px; letter-spacing:.3px}
 .fi-fait{display:flex; align-items:center; gap:5px; font-size:11px; color:#D4D4D8} .fi-fait i{width:12px; height:12px; border:1.5px solid #FFFFFF; border-radius:2px}
 .fi-cb{padding:8px 10px 10px; display:flex; flex-direction:column; gap:7px}
 .fi-chips{display:flex; flex-wrap:wrap; gap:5px} .fi-chips span{background:#EFEFF1; border-radius:4px; padding:2px 7px; font-size:.92em; font-weight:600}
@@ -452,12 +453,12 @@ th{color:var(--accent)}
 .fi-tr .fi-qrv{--qr:var(--qrt,64px); font-size:8.5px}
 /* 09/12 : super-sets, bi-sets, circuits… encadrés ensemble (bandeau rouge + cadre rouge ; cartes reliées par un « + ») */
 .fi-gt{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; background:#E1161E; color:#FFFFFF; padding:5px 12px 6px}
-.fi-gt b{font-family:'Barlow Condensed',Arial,sans-serif; font-weight:700; font-size:15px; letter-spacing:1.5px}
+.fi-gt b{font-family:'Bebas Neue',Arial,sans-serif; font-weight:400; font-size:17px; letter-spacing:1.5px}
 .fi-gt span{font-size:11.5px; font-weight:600}
 .fi-groupe{border:2.5px solid #E1161E; border-radius:10px; overflow:hidden; margin-bottom:var(--gap); break-inside:avoid; page-break-inside:avoid}
 .fi-groupe .fi-gt{margin-bottom:var(--gap)}
 .fi-groupe .fi-rang{margin:0 var(--gap) var(--gap); position:relative}
-.fi-lien::after{content:'+'; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:24px; height:24px; border-radius:50%; background:#E1161E; color:#FFFFFF; border:2px solid #FFFFFF; font:800 18px/1 'Barlow Condensed',Arial,sans-serif; display:flex; align-items:center; justify-content:center; box-sizing:border-box}
+.fi-lien::after{content:'+'; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:24px; height:24px; border-radius:50%; background:#E1161E; color:#FFFFFF; border:2px solid #FFFFFF; font:400 20px/1 'Bebas Neue',Arial,sans-serif; display:flex; align-items:center; justify-content:center; box-sizing:border-box}
 .fi-gtab{border:2px solid #E1161E; border-radius:8px; overflow:hidden; margin:6px 0; break-inside:avoid; page-break-inside:avoid}
 .fi-gtab .fi-tr{padding-left:8px; padding-right:8px} .fi-gtab .fi-tr:last-child{border-bottom:none}
 .fi-qr{width:var(--qr); flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:9.5px; font-weight:700; color:#A51C24; text-align:center}
@@ -611,7 +612,9 @@ details.mois details.prog{background:var(--bg)}
 .card .ds-sem{background:none; border-radius:0; padding:0}
 .ds-sem>.ds-r:last-child>summary,.ds-sem>.ds-r:last-child>.ds-l,.ds-sem>.ds-r:last-child>.ds-c{border-bottom:0}
 .ds-t{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 0 7px; border-bottom:1.5px solid var(--ink)}
-.ds-t b{font-family:var(--display); font-weight:700; font-size:15px}
+.ds-t b{font-family:var(--display); font-weight:700; font-size:19px; letter-spacing:.4px}
+/* 23/12/2026 (Bebas Neue, plus petit à taille égale) : titres des cartes de séance un peu plus grands */
+details.prog>summary>div>div:first-child{font-size:18px; letter-spacing:.4px}
 .ds-t span{font-size:12.5px; color:var(--muted); white-space:nowrap}
 .ds-t+.seance-app{padding-top:10px}
 .ds-r>summary,.ds-l{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); list-style:none; cursor:pointer}
@@ -623,7 +626,7 @@ details.mois details.prog{background:var(--bg)}
 .ds-g span{display:block; font-size:12.5px; color:var(--muted)}
 .ds-g .ds-mt{display:inline; margin-left:2px; font-size:12px; font-weight:600; color:var(--rouge-logo-t,var(--accent)); white-space:nowrap}
 .ds-g .ds-plus{display:inline-block; margin-left:2px; font-size:11.5px; line-height:1.5; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:0 6px; white-space:nowrap}
-.ds-ua{font-family:var(--display); font-weight:800; font-size:17px; min-width:42px; text-align:right}
+.ds-ua{font-family:var(--display); font-weight:800; font-size:21px; min-width:42px; text-align:right}
 .ds-ch{width:12px; font-size:11px; color:var(--muted); transition:transform .15s}
 .ds-r[open] .ds-ch{transform:rotate(180deg)}
 .ds-c{display:flex; flex-direction:column; gap:8px; padding:2px 0 12px; border-bottom:1px solid var(--line)}
@@ -731,7 +734,7 @@ table.mt-tab{min-width:0; font-size:12px} table.mt-tab th,table.mt-tab td{paddin
 (function(){
 'use strict';
 var app=document.getElementById('app');
-var VERSION='23/12 · séances par semaine';
+var VERSION='23/12 · polices Bebas';
 // version du script (Code.gs, VERSION_SERVEUR) dont cette page a besoin : à changer seulement quand Code.gs change
 var SCRIPT_MIN='21/12 · fausses portes';
 // 29/11/2026, sa décision : visuel unique pour tout le monde, style « Anneaux » en couleurs GnB. Plus aucun choix dans l'app
@@ -1987,7 +1990,9 @@ function ligneSeance(s,lus,i){
   var plus=(voit('ressenti')||voit('rpe2'))?plusSeance(s):'', vid=lienVideo(s), nv=s.id&&s.retour&&!lus[cleRetour(s)];
   var ajout=!S.invite&&montreAjoutable(s), modif=!S.invite&&modifiable(s);
   var tag=m?'<span class="ds-mt">⌚'+(fc?' FC '+fc:'')+'</span>':ajout?'<span class="ds-plus">+ montre</span>':'';
-  var corps=(plus?'<div class="tiny muted">'+esc(plus)+'</div>':'')+(vid?'<div class="tiny">'+vid+'</div>':'')+(m?montreHtml(m,s.id):'')+
+  // 23/12/2026 (sa demande : « un seul appui pour voir la chose ») : le détail complet de la montre est là dès l'ouverture de la séance
+  var corps=(plus?'<div class="tiny muted">'+esc(plus)+'</div>':'')+(vid?'<div class="tiny">'+vid+'</div>':'')+
+    (m?'<div class="montre-l">'+montreDetail(m)+'</div>':'')+
     (modif?'<div><button class="btn ghost" style="height:32px;padding:0 12px;font-size:12px" data-act="editSeance" data-v="'+esc(s.id)+'">Modifier</button> <span class="tiny muted">jusqu\'à '+esc(finModif(s))+'</span></div>':
      ajout?'<div class="stack" style="gap:4px">'+boutonAjoutMontre(s,true)+'</div>':'');
   var tete='<div class="ds-g"><b>'+esc(s.intitule||s.type||'Séance')+'</b><span>'+esc(metaSeance(s,true))+(tag?' '+tag:'')+'</span></div><b class="ds-ua blue-t">'+(L==null?'–':fmtN(L))+'</b>';
